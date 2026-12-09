@@ -39,7 +39,7 @@
     "assets:inspect": "node node_modules/remix/dist/cli-entry.js assets inspect"
   },
   "dependencies": {
-    "@fontsource/source-sans-3": "5.3.1",
+    "@fontsource/source-sans-3": "5.3.2",
     "@imagekit/nodejs": "7.15.0",
     "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/server": "2.4.0",

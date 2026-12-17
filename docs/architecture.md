@@ -44,7 +44,7 @@ Remix's head preloads from public client entries, and Document defers the `entry
 graphs a page passes such as Search's client entries, until after paint, yielding between small
 batches. Admin client entries keep Remix's head preloads. Static asset sources live under
 `app/assets/`; root `public/` is generated output and local uploads. Navigation uses native anchors,
-and links and forms reload the top frame, so every page action returns a complete document. The
+and links and forms reload the top frame, so every page action returns a complete document. The client entry wraps top-frame navigations in a same-document view transition, and `app.css` opts document navigations into one; reloads and reduced-motion users skip both. Each Drink photo is named after its Drink, so it morphs between pages that show it; the destination Drink page's photo gets a capped wait to decode first. The
 search form keeps scroll position and focus across soft searches. Gallery, navigation, and Tag links
 use Remix's `data-rmx-prefetch="viewport"` for low-priority frame HTML and asset discovery,
 respecting Save-Data and slow connections. The header Search link uses `data-rmx-prefetch="intent"`

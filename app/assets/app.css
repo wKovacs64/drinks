@@ -64,6 +64,24 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/*
+ * A Drink photo on both pages is the same image at two sizes. Scale the outgoing snapshot instead of
+ * crossfading, so the morph never fades into a destination photo still showing its placeholder.
+ */
+::view-transition-old(.drink-photo):not(:only-child) {
+  animation: none;
+}
+::view-transition-new(.drink-photo):not(:only-child) {
+  animation: none;
+  opacity: 0;
+}
+
 .drinks-focusable {
   @apply ease-default transition-shadow focus-visible:ring-3 focus-visible:ring-blue-500/50 focus-visible:outline-hidden;
 }

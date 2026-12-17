@@ -46,7 +46,14 @@ export function DrinkSummary(handle: Handle<DrinkSummaryProps>) {
             compact && "relative aspect-square @min-lg:w-2/5 @min-lg:flex-none",
           )}
         >
-          <picture className={compact ? "absolute inset-0" : "aspect-square"}>
+          <picture
+            className={classes(
+              "[view-transition-class:drink-photo]",
+              compact ? "absolute inset-0" : "aspect-square",
+            )}
+            style={{ viewTransitionName: `drink-${drink.slug}` }}
+            data-view-transition-image={detail || undefined}
+          >
             <Source type="image/avif" {...imageProps} />
             <Source type="image/webp" {...imageProps} />
             <Image
@@ -94,7 +101,7 @@ export function DrinkSummary(handle: Handle<DrinkSummaryProps>) {
 }
 
 type DrinkSummaryProps = {
-  drink: Pick<DrinkSummaryView, "title" | "ingredients" | "calories" | "image">;
+  drink: Pick<DrinkSummaryView, "slug" | "title" | "ingredients" | "calories" | "image">;
   variant: keyof typeof imagePresets;
   priority?: ImageProps["priority"];
 };

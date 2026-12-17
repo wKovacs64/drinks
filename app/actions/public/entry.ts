@@ -1,6 +1,7 @@
 import { run } from "remix/component";
 import type * as MultipleImportMapsPolyfill from "remix/multiple-import-maps-polyfill";
 import { supportsMultipleImportMaps } from "./import-map-support.ts";
+import { resolveFrameWithViewTransition } from "./view-transition.ts";
 
 type ModuleNamespace = Awaited<ReturnType<typeof MultipleImportMapsPolyfill.importModule>>;
 
@@ -37,6 +38,7 @@ const app = run({
 
     return [];
   },
+  resolveFrame: resolveFrameWithViewTransition,
 });
 
 function isFrameRejectionOfServerErrorPage(errorMessage: string) {

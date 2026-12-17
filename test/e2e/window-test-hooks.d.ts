@@ -4,4 +4,5 @@ interface Window {
   recordSubmissionState?: (state: string) => Promise<void>;
   recordCroppedImage?: (image: { width: number; height: number; type: string }) => Promise<void>;
   editorNavigationMarker?: string;
+  viewTransitionPseudoElements?: Promise<string[]>;
 }

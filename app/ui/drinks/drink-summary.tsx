@@ -72,10 +72,11 @@ export function DrinkSummary(handle: Handle<DrinkSummaryProps>) {
           >
             <Title
               className={classes(
-                "tracking-widest uppercase",
+                "w-fit tracking-widest uppercase",
                 compact ? "text-xl" : "text-2xl",
                 detail && "xl:text-4xl",
               )}
+              style={{ viewTransitionName: `drink-title-${drink.slug}` }}
             >
               {drink.title}
             </Title>

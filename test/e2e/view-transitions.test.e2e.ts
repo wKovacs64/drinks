@@ -29,10 +29,12 @@ async function openMojitoFromGallery(page: Page) {
   return page.evaluate(() => window.viewTransitionPseudoElements ?? []);
 }
 
-test("opening a Drink morphs its gallery photo into the Drink's photo", async (testContext) => {
+test("opening a Drink morphs its gallery photo and title into the Drink's", async (testContext) => {
   const page = await createBrowserPage(testContext);
+  const pseudoElements = await openMojitoFromGallery(page);
 
-  expect(await openMojitoFromGallery(page)).toContain("::view-transition-group(drink-test-mojito)");
+  expect(pseudoElements).toContain("::view-transition-group(drink-test-mojito)");
+  expect(pseudoElements).toContain("::view-transition-group(drink-title-test-mojito)");
 });
 
 test("navigation skips view transitions for reduced motion", async (testContext) => {

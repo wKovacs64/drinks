@@ -46,6 +46,7 @@ test("deletion follows the native redirect and retains sorting and filtering", a
     "Test Margarita",
   ]);
   await page.getByRole("textbox", { name: "Filter drinks" }).fill("Test M");
+  await page.waitForFunction(() => navigation.transition === null);
   await page.clock.runFor(4500);
   await page.getByRole("status").waitFor({ state: "hidden" });
   await page

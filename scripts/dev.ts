@@ -1,8 +1,7 @@
 import { spawn } from "node:child_process";
-import * as http from "node:http";
 import { run, createHmrReadyFetch } from "remix/node-hmr";
 import { createFetchProxy } from "remix/fetch-proxy";
-import { createRequestListener } from "remix/node-fetch-server";
+import { serve } from "remix/node-fetch-server";
 
 const styles = spawn(
   "pnpm",
@@ -25,11 +24,11 @@ const appFetch = createHmrReadyFetch(
   createFetchProxy(`http://127.0.0.1:${appPort}`, { xForwardedHeaders: true }),
 );
 
-const proxy = http.createServer(
-  createRequestListener((request) => app.fetch?.(request) ?? appFetch(request)),
-);
-
-proxy.listen(publicPort, process.env.HOST ?? "0.0.0.0");
+const proxy = await serve({
+  port: publicPort,
+  hostname: process.env.HOST ?? "0.0.0.0",
+  fetch: (request) => app.fetch?.(request) ?? appFetch(request),
+});
 
 let isStopping = false;
 
@@ -37,8 +36,7 @@ async function shutdown() {
   if (isStopping) return;
   isStopping = true;
   styles.kill("SIGTERM");
-  proxy.closeAllConnections();
-  proxy.close();
+  await proxy.stop(true);
   await app.close();
 }
 

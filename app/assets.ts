@@ -79,4 +79,3 @@ export function getModulePreloads(...entries: Pick<EntryComponent, "$entryId">[]
     }),
   ]);
 }
-

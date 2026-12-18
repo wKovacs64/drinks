@@ -3,7 +3,7 @@ import { routes } from "#/app/routes.ts";
 import { getDb } from "#/app/db/client.ts";
 import { createDrinksService } from "#/app/modules/drinks/drinks.ts";
 import { rawSql } from "remix/data-table";
-import { assets, fetchHmrEvents } from "#/app/assets.ts";
+import { assets } from "#/app/assets.ts";
 import { env } from "#/app/core/env.ts";
 import { galleryPageHeaders } from "#/app/web/gallery-cache.ts";
 import { HomePage } from "./home-page.tsx";
@@ -11,10 +11,6 @@ import { HomePage } from "./home-page.tsx";
 export default createController(routes, {
   actions: {
     async assets(context) {
-      const hmrEvents = await fetchHmrEvents(context.request);
-
-      if (hmrEvents) return hmrEvents;
-
       return (await assets.fetch(context.request)) ?? new Response("Not Found", { status: 404 });
     },
     async healthcheck() {

@@ -17,15 +17,16 @@ const app = run("./server.ts", {
   env: { ...process.env, PORT: String(appPort), HOST: "127.0.0.1" },
   nodeArgs: ["--import", "remix/node-tsx", "--import", "remix/component-hmr/node"],
   watch: { ignore: ["**/node_modules/**", "public/**", "data/**"] },
+  browserHmrChannel: "fetch",
 });
 
+const appFetch = createHmrReadyFetch(
+  app,
+  createFetchProxy(`http://127.0.0.1:${appPort}`, { xForwardedHeaders: true }),
+);
+
 const proxy = http.createServer(
-  createRequestListener(
-    createHmrReadyFetch(
-      app,
-      createFetchProxy(`http://127.0.0.1:${appPort}`, { xForwardedHeaders: true }),
-    ),
-  ),
+  createRequestListener((request) => app.fetch?.(request) ?? appFetch(request)),
 );
 
 proxy.listen(publicPort, process.env.HOST ?? "0.0.0.0");

@@ -12,7 +12,7 @@ import {
 } from "#/app/modules/identity/identity.ts";
 import controller from "./actions/controller.tsx";
 import { renderUnmatchedUrl } from "./actions/not-found-page.tsx";
-import { renderAssets } from "./assets.ts";
+import { loadScriptEntry, renderAssets } from "./assets.ts";
 import { routes } from "./routes.ts";
 import { routeErrorPages } from "#/app/web/error-pages/route-errors.tsx";
 import { protectAdmin } from "./middleware/admin.ts";
@@ -55,6 +55,7 @@ export const router = createRouter({
     cop(),
     staticFiles("./public", { index: false }),
     asyncContext(),
+    loadScriptEntry(),
     contentSecurityPolicy,
     renderMiddleware,
     sessionMiddleware,

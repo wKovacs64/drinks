@@ -4,10 +4,10 @@ import { ImportMap } from "remix/component/server";
 import { getContext } from "remix/middleware/async-context";
 import { getCspNonce } from "remix/middleware/csp";
 import {
+  getScriptEntry,
   hmrClientHref,
   lightFontHref,
   preloadAfterPaintHref,
-  scriptEntry,
   stylesheetHref,
 } from "#/app/assets.ts";
 import { env } from "#/app/core/env.ts";
@@ -27,6 +27,7 @@ export function Document(
   }>,
 ) {
   return () => {
+    const scriptEntry = getScriptEntry();
     const {
       children,
       title = "drinks.fyi",

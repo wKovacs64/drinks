@@ -1,26 +1,18 @@
-import { createAssetServer } from "remix/assets";
+import { createAssetServer, type ScriptEntry } from "remix/assets";
 import { loadConfig } from "remix/cli";
 import { componentHmr } from "remix/component-hmr/assets";
-import { createMatcher } from "remix/route-pattern/match";
+import { getContext } from "remix/middleware/async-context";
+import { createContextKey, type Middleware } from "remix/router";
 import type { EntryComponent } from "remix/component";
 
 const isDevelopment = process.env.NODE_ENV === "development";
-
-const browserHmrChannel =
-  isDevelopment && process.env.REMIX_NODE_HMR === "1"
-    ? await (await import("remix/node-hmr/runtime")).createBrowserHmrChannel()
-    : undefined;
+const isHmr = isDevelopment && process.env.REMIX_NODE_HMR === "1";
 
 const { assets: assetConfig } = await loadConfig();
 
 if (!assetConfig) throw new Error("Missing Remix asset configuration");
 
-const appOriginHmrEventsPath = `${assetConfig.basePath}/__remix_hmr/events`;
-const hmrEventsMatcher = createMatcher(appOriginHmrEventsPath);
-
-export const hmrClientHref = browserHmrChannel
-  ? `${assetConfig.basePath}/__remix_hmr/client.js`
-  : undefined;
+export const hmrClientHref = isHmr ? `${assetConfig.basePath}/__remix_hmr/client.js` : undefined;
 
 export const assets = createAssetServer({
   ...assetConfig,
@@ -28,9 +20,9 @@ export const assets = createAssetServer({
   watch: isDevelopment,
   minify: !isDevelopment,
   fingerprint: process.env.NODE_ENV === "production",
-  hmr: browserHmrChannel
+  hmr: isHmr
     ? {
-        channel: () => ({ ...browserHmrChannel, url: appOriginHmrEventsPath }),
+        channel: async () => (await import("remix/node-hmr/runtime")).createBrowserHmrChannel(),
         moduleImporter: "remix/multiple-import-maps-polyfill",
       }
     : undefined,
@@ -40,7 +32,21 @@ export const assets = createAssetServer({
 });
 
 const scriptEntrySourceId = "app/actions/public/entry.ts";
-export const scriptEntry = await assets.getScriptEntry(scriptEntrySourceId);
+const scriptEntryKey = createContextKey<ScriptEntry>();
+
+// Resolved per request so watch and HMR pick up asset graph changes without a server restart.
+export function loadScriptEntry(): Middleware<{ key: typeof scriptEntryKey; value: ScriptEntry }> {
+  return async (context, next) => {
+    context.set(scriptEntryKey, await assets.getScriptEntry(scriptEntrySourceId));
+
+    return next();
+  };
+}
+
+export function getScriptEntry() {
+  return getContext().get(scriptEntryKey);
+}
+
 export const stylesheetHref = await assets.getHref("public/app.css");
 
 export const lightFontHref = await assets.getHref(
@@ -74,12 +80,3 @@ export function getModulePreloads(...entries: Pick<EntryComponent, "$entryId">[]
   ]);
 }
 
-export async function fetchHmrEvents(request: Request): Promise<Response | undefined> {
-  if (!browserHmrChannel || hmrEventsMatcher.match(request.url) === null) return undefined;
-  const response = await fetch(browserHmrChannel.url, { signal: request.signal });
-
-  return new Response(response.body, {
-    status: response.status,
-    headers: response.headers,
-  });
-}

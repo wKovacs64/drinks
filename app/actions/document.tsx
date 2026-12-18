@@ -28,6 +28,7 @@ export function Document(
 ) {
   return () => {
     const scriptEntry = getScriptEntry();
+
     const {
       children,
       title = "drinks.fyi",

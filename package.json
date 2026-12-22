@@ -62,7 +62,7 @@
     "@wkovacs64/add-icon": "1.2.2",
     "@wkovacs64/oxlint-config": "0.5.1",
     "esbuild": "0.28.2",
-    "msw": "3.0.12",
+    "msw": "3.0.13",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "7.1.2000",

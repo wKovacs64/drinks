@@ -88,7 +88,11 @@ jobs:
         run: pnpm run typecheck
 
   test:
-    name: 🩺 Remix tests
+    name: 🩺 Remix tests (${{ matrix.shard }}/2)
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -111,7 +115,11 @@ jobs:
         run: pnpm exec playwright install chromium --only-shell --with-deps
 
       - name: 🩺 Remix tests
-        run: pnpm test
+        run: |
+          files=$(jq -r '.test.files[] | ":(glob)" + .' remix.json | xargs git ls-files | awk 'NR % 2 == ENVIRON["SHARD"] % 2')
+          pnpm test $files
+        env:
+          SHARD: ${{ matrix.shard }}
 
   build:
     name: 👷‍♂️ Build

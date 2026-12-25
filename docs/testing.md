@@ -15,10 +15,10 @@ serves the real router over HTTP, and optionally returns an Admin session cookie
 page on it from `createBrowserPage` in `test/e2e.ts`; tests that need no browser request its
 `baseUrl` directly, as `test/mcp.test.ts` does, and register its `close` with `testContext.after`.
 
-Test files run in up to four forked workers with separate in-memory SQLite databases and MSW
+CI splits the files matched by `test.files` in `remix.json` across two runners. On each machine,
+test files run in up to four forked workers with separate in-memory SQLite databases and MSW
 handlers. Each E2E file also gets its own browser. Tests within a file run sequentially so database
-resets remain isolated. Use
-`pnpm test --concurrency 1` when debugging a single worker.
+resets remain isolated. Use `pnpm test --concurrency 1` when debugging a single worker.
 
 Access logging is disabled in test mode. Tests that deliberately cause errors capture and assert
 their expected `console.error` calls with `testContext.mock.method`, which restores the logger after

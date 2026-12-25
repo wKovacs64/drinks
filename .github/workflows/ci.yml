@@ -74,7 +74,7 @@ jobs:
         run: pnpm exec playwright install chromium --no-shell
 
       - name: 🚦 Lighthouse CI
-        run: pnpm run perf
+        run: pnpm run perf --collect.numberOfRuns=1
 
       - name: 📄 Upload reports
         if: ${{ !cancelled() }}

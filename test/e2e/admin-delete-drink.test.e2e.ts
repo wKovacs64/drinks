@@ -50,7 +50,7 @@ describe("Delete Drink", () => {
     expect(await notification.getAttribute("data-kind")).toBe("warning");
     expect(await notification.innerText()).toBe(expectedMessage);
     expect((await pageAsAdmin.request.get("/test-old-fashioned")).status()).toBe(404);
-    expect(loggedErrorLabels()).toEqual([
+    expect(loggedErrorLabels().toSorted()).toEqual([
       "Failed to clean up old image after committed write:",
       "Failed to refresh cache after committed write:",
     ]);

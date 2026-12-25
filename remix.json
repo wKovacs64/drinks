@@ -19,7 +19,13 @@
     "denyFiles": ["**/*.test.*"]
   },
   "test": {
-    "files": ["app/**/*.test.ts", "test/**/*.test.ts", "test/e2e/**/*.test.e2e.ts"],
+    "files": [
+      "app/**/*.test.ts",
+      "test/**/*.test.ts",
+      "test/e2e/*-interactions.test.e2e.ts",
+      "test/e2e/toast.test.e2e.ts",
+      "test/e2e/**/*.test.e2e.ts"
+    ],
     "type": ["server", "e2e"],
     "concurrency": 4,
     "pool": "forks",

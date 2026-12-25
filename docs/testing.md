@@ -17,12 +17,15 @@ page on it from `createBrowserPage` in `test/e2e.ts`; tests that need no browser
 
 Test files run in up to four forked workers with separate in-memory SQLite databases and MSW
 handlers. Each E2E file also gets its own browser. Tests within a file run sequentially so database
-resets remain isolated. Use
+resets remain isolated. Files start in the order `test.files` lists them in `remix.json`, so the
+slowest E2E files come first and no worker is left running one alone at the end. Use
 `pnpm test --concurrency 1` when debugging a single worker.
 
-Access logging is disabled in test mode. Tests that deliberately cause errors capture and assert
+The in-process test server sends uncompressed responses and builds no source maps; together
+those take about a third of the suite's CPU time. Access logging is disabled in test mode. Tests that deliberately cause errors capture and assert
 their expected `console.error` calls with `testContext.mock.method`, which restores the logger after
-each test. Keep unexpected errors visible.
+each test. Keep unexpected errors visible. `test/production-compression.test.ts` covers compression by
+starting a server with `NODE_ENV=production`.
 
 Wait for `document.documentElement.dataset.remixReady === "true"` before using hydrated controls.
 Call `freezeClock` from `test/e2e.ts` before navigating when a test reads or drives a timer, such as a

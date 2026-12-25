@@ -74,9 +74,10 @@ and ImageKit. See [MCP Apps UI guidance](https://developers.openai.com/plugins/b
 
 A committed Drink write counts as success even if old-image cleanup or a public-cache refresh fails.
 Report these follow-up failures as warnings so an admin is not invited to repeat an already-completed
-write. The Drinks module logs the cause of each follow-up failure. Remote effects stay outside
-database transactions; before persistence succeeds, a failure must preserve the original error even
-if compensating cleanup also fails.
+write. The Drinks module logs the cause of each follow-up failure. Old-image cleanup and the cache
+refresh start together after the commit, so slow cleanup cannot delay the refresh. Remote effects
+stay outside database transactions; before persistence succeeds, a failure must preserve the original
+error even if compensating cleanup also fails.
 
 ## Public page caching
 
@@ -92,9 +93,9 @@ own; CI purges `all` on deploy. Drink slugs, Tag slugs, and the fixed keys (`all
 a page stale.
 `app/integrations/fastly.ts` is transport only: it sends a list of keys to Fastly's purge API.
 
-The router compresses every compressible response except event streams, whatever its size, because
-Remix's `compression()` adds the `Vary: Accept-Encoding` that makes Fastly store one copy per
-encoding. Fly Proxy compresses text responses the app leaves uncompressed, even ones of a few bytes,
-without that header, so Fastly would serve the first requested encoding to every client. Fastly
-absorbs the compression cost for public pages and assets; Admin, authentication, and `/mcp` JSON
-responses are compressed on each request.
+Outside test mode, the router compresses every compressible response except event streams, whatever
+its size, because Remix's `compression()` adds the `Vary: Accept-Encoding` that makes Fastly store
+one copy per encoding. Fly Proxy compresses text responses the app leaves uncompressed, even ones of
+a few bytes, without that header, so Fastly would serve the first requested encoding to every
+client. Fastly absorbs the compression cost for public pages and assets; Admin, authentication, and
+`/mcp` JSON responses are compressed on each request.

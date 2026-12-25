@@ -4,8 +4,7 @@ const FALLBACK_BLUR_DATA_URL =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
 const MAX_CACHED_PLACEHOLDERS = 128;
-const PLACEHOLDER_CACHE_LIFETIME_MS = 60 * 60 * 1000;
-const blurPlaceholders = new Map<string, { expiresAt: number; result: Promise<string> }>();
+const blurPlaceholders = new Map<string, Promise<string>>();
 
 export async function generateBlurDataUrl(imageUrlSource: string): Promise<string> {
   const blurredImageUrl = imageUrl(imageUrlSource, 10, "webp", undefined, 90);
@@ -14,8 +13,7 @@ export async function generateBlurDataUrl(imageUrlSource: string): Promise<strin
 
   const cached = blurPlaceholders.get(blurredImageUrl);
 
-  if (cached && cached.expiresAt > Date.now()) return cached.result;
-  blurPlaceholders.delete(blurredImageUrl);
+  if (cached) return cached;
 
   if (blurPlaceholders.size >= MAX_CACHED_PLACEHOLDERS) {
     const oldestUrl = blurPlaceholders.keys().next().value;
@@ -23,20 +21,17 @@ export async function generateBlurDataUrl(imageUrlSource: string): Promise<strin
     if (oldestUrl !== undefined) blurPlaceholders.delete(oldestUrl);
   }
 
-  const entry = {
-    expiresAt: Date.now() + PLACEHOLDER_CACHE_LIFETIME_MS,
-    result: fetchBlurDataUrl(blurredImageUrl),
-  };
+  const placeholder = fetchBlurDataUrl(blurredImageUrl);
 
-  blurPlaceholders.set(blurredImageUrl, entry);
-  void entry.result.then((result) => {
+  blurPlaceholders.set(blurredImageUrl, placeholder);
+  void placeholder.then((result) => {
     const failedFetchShouldRetry = result === FALLBACK_BLUR_DATA_URL;
 
-    if (failedFetchShouldRetry && blurPlaceholders.get(blurredImageUrl) === entry)
+    if (failedFetchShouldRetry && blurPlaceholders.get(blurredImageUrl) === placeholder)
       blurPlaceholders.delete(blurredImageUrl);
   });
 
-  return entry.result;
+  return placeholder;
 }
 
 async function fetchBlurDataUrl(blurredImageUrl: string): Promise<string> {

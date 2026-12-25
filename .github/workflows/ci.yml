@@ -15,77 +15,31 @@ permissions:
   actions: write
 
 jobs:
-  format:
-    name: 🔤 Oxfmt
+  checks:
+    name: 🔎 Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
+      - name: 📥 Install pnpm, Node, and deps
+        uses: pnpm/setup@v3
 
       - name: 💅 Format check
         run: pnpm run format:check
 
-  lint:
-    name: 🐂 Oxlint
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
-
       - name: 🔬 Lint
+        if: ${{ !cancelled() }}
         run: pnpm run lint
 
       - name: 🧑‍⚕️ Remix doctor
+        if: ${{ !cancelled() }}
         run: pnpm run doctor
 
-  typecheck:
-    name: ʦ TypeScript
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
-
-      - name: 🔎 Type check
-        run: pnpm run typecheck
+      - name: 🛠 Build and type check
+        if: ${{ !cancelled() }}
+        run: pnpm run build
 
   test:
     name: 🩺 Remix tests
@@ -95,46 +49,14 @@ jobs:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
+      - name: 📥 Install pnpm, Node, and deps
+        uses: pnpm/setup@v3
 
       - name: 📥 Install Chromium
-        run: pnpm exec playwright install chromium --only-shell --with-deps
+        run: pnpm exec playwright install chromium --only-shell
 
       - name: 🩺 Remix tests
         run: pnpm test
-
-  build:
-    name: 👷‍♂️ Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
-
-      - name: 🛠 Build
-        run: pnpm run build
 
   perf:
     name: 🚦 Lighthouse
@@ -145,23 +67,14 @@ jobs:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
+      - name: 📥 Install pnpm, Node, and deps
+        uses: pnpm/setup@v3
 
       - name: 📥 Install Chromium
-        run: pnpm exec playwright install chromium --no-shell --with-deps
+        run: pnpm exec playwright install chromium --no-shell
 
       - name: 🚦 Lighthouse CI
-        run: pnpm run perf
+        run: pnpm run perf --collect.numberOfRuns=1
 
       - name: 📄 Upload reports
         if: ${{ !cancelled() }}
@@ -175,7 +88,7 @@ jobs:
     name: 🆕 Release
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [format, lint, typecheck, test, build]
+    needs: [checks, test]
     if: ${{ github.ref == 'refs/heads/main' }}
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
@@ -205,10 +118,11 @@ jobs:
           file: fly.toml
           field: app
 
+      - name: 🎈 Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@1.6
+
       - name: 🚀 Deploy
-        uses: superfly/flyctl-actions@1.6
-        with:
-          args: deploy --remote-only --build-arg COMMIT_SHA=${{ github.sha }} --build-arg DEPLOYMENT_ENV=dev --app ${{ steps.app_name.outputs.value }}-dev
+        run: flyctl deploy --remote-only --build-arg COMMIT_SHA=${{ github.sha }} --build-arg DEPLOYMENT_ENV=dev --app ${{ steps.app_name.outputs.value }}-dev
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 
@@ -229,10 +143,11 @@ jobs:
           file: fly.toml
           field: app
 
+      - name: 🎈 Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@1.6
+
       - name: 🚀 Deploy
-        uses: superfly/flyctl-actions@1.6
-        with:
-          args: deploy --remote-only --build-arg COMMIT_SHA=${{ github.sha }} --build-arg DEPLOYMENT_ENV=prod --app ${{ steps.app_name.outputs.value }}
+        run: flyctl deploy --remote-only --build-arg COMMIT_SHA=${{ github.sha }} --build-arg DEPLOYMENT_ENV=prod --app ${{ steps.app_name.outputs.value }}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
 

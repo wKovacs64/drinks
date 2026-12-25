@@ -86,7 +86,7 @@ async function withRejectedDrinkWrite(
 }
 
 describe("createDrinksService", () => {
-  test("reuses successful image placeholders across concurrent and repeated reads", async () => {
+  test("reuses successful image placeholders across concurrent and repeated reads", async (testContext) => {
     let imageRequests = 0;
     requestMocks.use(
       http.get("https://ik.imagekit.io/performance/reused-placeholder.jpg", () => {
@@ -109,6 +109,8 @@ describe("createDrinksService", () => {
       service.getDrinkBySlug({ slug: "test-margarita", viewerRole: "user" }),
     ]);
 
+    const twoHoursLater = Date.now() + 2 * 60 * 60 * 1000;
+    testContext.mock.method(Date, "now", () => twoHoursLater);
     const repeated = await service.getDrinkBySlug({ slug: "test-margarita", viewerRole: "user" });
     expect(first?.drink.image.blurDataUrl).toBe("data:image/webp;base64,AQID");
     expect(concurrent?.drink.image.blurDataUrl).toBe(first?.drink.image.blurDataUrl);
@@ -787,6 +789,56 @@ describe("createAdminDrinksWriteService", () => {
       ],
     ]);
   });
+
+  for (const operation of ["update", "delete"] as const) {
+    test(`starts the purge after a committed ${operation} while old-image cleanup is pending and keeps notice order`, async (testContext) => {
+      const loggedCauses = captureLoggedCauses(testContext);
+      const cleanupError = new Error("cleanup unavailable");
+      const cacheError = new Error("cache unavailable");
+      const originalEditor = await getExistingDrinkEditor("test-margarita");
+      const cleanupStarted = Promise.withResolvers<undefined>();
+      const cleanup = Promise.withResolvers<undefined>();
+
+      const purgeDrinkCache = mock.fn<DrinksWriteEffects["purgeDrinkCache"]>(async () => {
+        throw cacheError;
+      });
+
+      const service = testAdminDrinksWriteService({
+        writeEffects: {
+          uploadImage: async () => ({ url: "data:image/png;base64,AQ==", fileId: "new-image" }),
+          deleteImage: () => {
+            cleanupStarted.resolve(undefined);
+
+            return cleanup.promise;
+          },
+          purgeDrinkCache,
+        },
+      });
+
+      const write =
+        operation === "update"
+          ? service.update({
+              slug: "test-margarita",
+              draft: parse(drinkDraftSchema, {
+                ...originalEditor.initialValues,
+                slug: "renamed-margarita",
+              }),
+              imageBuffer: Buffer.from("new-image"),
+            })
+          : service.delete({ slug: "test-margarita" });
+
+      await cleanupStarted.promise;
+      expect(purgeDrinkCache).toHaveBeenCalledTimes(1);
+      expect(await createReadOnlyService().findDrinkEditorBySlug("test-margarita")).toBeNull();
+
+      cleanup.reject(cleanupError);
+      expect(await write).toEqual({
+        kind: "success",
+        notices: ["oldImageCleanupFailed", "cacheRefreshFailed"],
+      });
+      expect(loggedCauses()).toEqual([cacheError, cleanupError]);
+    });
+  }
 
   test("returns a committed create with a cache notice, logged cause, and fresh search when purge fails", async (testContext) => {
     const loggedCauses = captureLoggedCauses(testContext);

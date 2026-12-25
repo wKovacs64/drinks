@@ -65,6 +65,8 @@ test("public MCP clients discover read-only Drink tools and retrieve the associa
 
   if (!("text" in card)) throw new Error("Expected an HTML card");
   expect(card.text.trim().length).toBeGreaterThan(0);
+  const lengthExceededWhenEveryZodLocaleIsBundled = 500_000;
+  expect(card.text.length).toBeLessThan(lengthExceededWhenEveryZodLocaleIsBundled);
 });
 
 test("recipe details reach the widget while model-visible results contain only Drink slugs", async (testContext) => {
@@ -184,6 +186,27 @@ test("invalid MCP inputs are errors", async (testContext) => {
     expect(result.isError).toBe(true);
     expect(result.structuredContent).toBeUndefined();
   }
+});
+
+test("show_drinks looks up at most 100 selected Drinks", async (testContext) => {
+  const { client } = await connect(testContext);
+  const missingSlugs = Array.from({ length: 101 }, (_, index) => `missing-drink-${index}`);
+
+  const atLimit = await client.callTool({
+    name: "show_drinks",
+    arguments: { slugs: missingSlugs.slice(0, 100), view: "summary" },
+  });
+
+  expect(atLimit.content).toEqual([{ type: "text", text: "Drink not found." }]);
+
+  const overLimit = await client.callTool({
+    name: "show_drinks",
+    arguments: { slugs: missingSlugs, view: "summary" },
+  });
+
+  expect(overLimit.isError).toBe(true);
+  expect(overLimit.content).not.toEqual(atLimit.content);
+  expect(JSON.stringify(overLimit.content)).toMatch(/100/);
 });
 
 for (const admin of [false, true]) {

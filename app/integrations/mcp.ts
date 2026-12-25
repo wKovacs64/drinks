@@ -104,6 +104,7 @@ export const mcpHandler = createMcpHandler(({ requestInfo }) => {
         slugs: z
           .array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/))
           .min(1)
+          .max(100, { abort: true })
           .refine((slugs) => new Set(slugs).size === slugs.length, "Select each Drink once."),
         view: z.enum(["summary", "recipe"]),
       }),

@@ -2,8 +2,8 @@
 
 `/mcp` serves stateless MCP Streamable HTTP using the official TypeScript SDK. No authentication
 is required. `search_drinks` accepts `{ query }` and discovers Drink references without displaying UI.
-`show_drinks` accepts `{ slugs, view }` and displays the final selection once. Its `view` is
-`summary` for searches/selections or `recipe` for preparation requests.
+`show_drinks` accepts `{ slugs, view }`, with 1 to 100 unique slugs, and displays the final selection
+once. Its `view` is `summary` for searches/selections or `recipe` for preparation requests.
 Model-visible `structuredContent` contains only Drink slugs for follow-up selection. Full Published
 recipes go directly to the widget in tool result `_meta`, hidden from the model. Missing and
 Unpublished drinks return the same tool error. Website Admin sessions have no effect.

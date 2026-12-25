@@ -9,7 +9,7 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 4am"]
+    "schedule": ["before 4am on monday"]
   },
   "customManagers": [
     {

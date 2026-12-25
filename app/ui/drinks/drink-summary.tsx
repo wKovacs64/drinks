@@ -22,15 +22,14 @@ export function DrinkSummary(handle: Handle<DrinkSummaryProps>) {
     const detail = variant === "detail";
     const Title = detail ? "h1" : "h2";
 
-    const imageProps = {
+    const sharedProps = {
       src: drink.image.url,
-      background: drink.image.blurDataUrl,
       breakpoints,
       sizes,
       width: breakpoints.at(-1) ?? 640,
       height: breakpoints.at(-1) ?? 640,
       priority,
-    } satisfies SourceProps | ImageProps;
+    } satisfies SourceProps;
 
     return (
       <section
@@ -47,11 +46,12 @@ export function DrinkSummary(handle: Handle<DrinkSummaryProps>) {
           )}
         >
           <picture className={compact ? "absolute inset-0" : "aspect-square"}>
-            <Source type="image/avif" {...imageProps} />
-            <Source type="image/webp" {...imageProps} />
+            <Source type="image/avif" {...sharedProps} />
+            <Source type="image/webp" {...sharedProps} />
             <Image
               alt={drink.title}
-              {...imageProps}
+              {...sharedProps}
+              background={drink.image.blurDataUrl}
               className={compact ? "[block-size:100%]" : undefined}
             />
           </picture>

@@ -15,7 +15,10 @@ export type ImageProps = {
   className?: string;
 };
 
-export type SourceProps = ImageProps & { type?: string };
+export type SourceProps = Omit<ImageProps, "background"> & {
+  type?: string;
+  background?: never;
+};
 
 type ImageAttributes = Props<"img"> & {
   alt: string;

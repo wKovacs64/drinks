@@ -71,6 +71,10 @@ test("hosted images preserve format fallbacks and responsive selection at twice 
   expect(await sources.count()).toBe(2);
   expect(await sources.nth(0).getAttribute("type")).toBe("image/avif");
   expect(await sources.nth(1).getAttribute("type")).toBe("image/webp");
+  expect(await drinkLink.locator("source[background]").count()).toBe(0);
+  expect(await image.evaluate((element) => getComputedStyle(element).backgroundImage)).toMatch(
+    /^url\("data:image\//,
+  );
   expect(await image.getAttribute("loading")).toBe("eager");
   expect(await image.getAttribute("fetchpriority")).toBe("high");
   const preload = pageAsAdmin.locator('head link[rel="preload"][as="image"]');

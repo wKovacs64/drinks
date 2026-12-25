@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -174,7 +174,7 @@ jobs:
 
       - name: 🚫 Purge CDN Cache
         run: |
-          curl -i -X POST https://api.fastly.com/service/${{ secrets.FASTLY_SERVICE_ID }}/purge \
+          curl --fail-with-body -i -X POST https://api.fastly.com/service/${{ secrets.FASTLY_SERVICE_ID }}/purge \
             -H "Content-Type: application/json" \
             -H "Accept: application/json" \
             -H "Fastly-Key: ${{ secrets.FASTLY_PURGE_API_KEY }}" \

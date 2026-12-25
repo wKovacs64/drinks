@@ -15,6 +15,13 @@ Renovate's branch automerges land. Dispatch the workflow manually to run them an
 A successful push to `main` without a new release deploys to the Fly dev app; a new release deploys
 to production and purges the Fastly cache.
 
+CI runs on `main` wait for the one in progress, so a push never interrupts a deploy. GitHub keeps only
+the newest waiting run. If that run replaced the one for a merged release PR, it creates the release
+and deploys its own, newer commit to production.
+
+If the Fastly purge fails, production already runs the new release but the deploy job fails. Re-run
+that job to deploy and purge again.
+
 Both Fly apps run with `NODE_ENV=production`. `DEPLOYMENT_ENV=dev` identifies the hosting target;
 it does not enable the local-development safeguards for ImageKit or Fastly. Each app needs its own
 SQLite volume and database, and Fly secrets for the variables in `.env.example`.

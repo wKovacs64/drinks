@@ -2,13 +2,14 @@ import { test, describe } from "remix/test";
 import { expect } from "remix/assert";
 import type { Route } from "playwright";
 import {
+  captureLoggedErrorLabels,
   createBrowserPage,
   freezeClockOnRedirect,
   stubGoogleSignInByInterceptingTheLoginRedirect,
 } from "#/test/e2e.ts";
 import { getDb } from "#/app/db/client.ts";
 import { users } from "#/app/db/schema.ts";
-import { TEST_ADMIN_USER } from "#/test/database.ts";
+import { TEST_ADMIN_USER, withRejectedDrinkWrite } from "#/test/database.ts";
 
 describe("Edit Drink", () => {
   test("editing preserves values after duplicate-slug validation and succeeds on retry", async (testContext) => {
@@ -136,4 +137,24 @@ test("a save that cannot reach the server reports the failure and can retry", as
   await saveButton.click();
   await page.waitForURL("/admin/drinks");
   await page.getByRole("status").filter({ hasText: "Drink updated!" }).waitFor();
+});
+
+test("a server error while saving keeps the draft, reports the failure, and allows a retry", async (testContext) => {
+  const loggedErrorLabels = captureLoggedErrorLabels(testContext);
+  const page = await createBrowserPage(testContext, { admin: true });
+  await page.goto("/admin/drinks/test-margarita/edit");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  await page.getByLabel("Title", { exact: true }).fill("Drafted Margarita");
+
+  await withRejectedDrinkWrite("UPDATE", async () => {
+    await page.getByRole("button", { name: "Update Drink" }).click();
+    await page.getByRole("alert").filter({ hasText: "Unable to save drink" }).waitFor();
+  });
+  await page.waitForFunction(() => navigation.transition === null);
+  expect(await page.getByLabel("Title", { exact: true }).inputValue()).toBe("Drafted Margarita");
+  expect(loggedErrorLabels()).toEqual(["Route failed"]);
+
+  await page.getByRole("button", { name: "Update Drink" }).click();
+  await page.waitForURL("/admin/drinks");
+  await page.getByRole("cell", { name: "Drafted Margarita" }).waitFor();
 });

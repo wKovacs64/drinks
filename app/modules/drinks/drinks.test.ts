@@ -7,7 +7,7 @@ import { http, HttpResponse } from "msw/http";
 import { server as requestMocks } from "#/test/server.ts";
 import { getDb } from "#/app/db/client.ts";
 import { drinks } from "#/app/db/schema.ts";
-import { resetAndSeedDatabase } from "#/test/database.ts";
+import { resetAndSeedDatabase, withRejectedDrinkWrite } from "#/test/database.ts";
 import {
   drinkDraftSchema,
   createAdminDrinksWriteService,
@@ -66,23 +66,6 @@ async function getExistingDrinkEditor(slug: string) {
 
 function createReadOnlyService() {
   return createDrinksService({ db: getDb() });
-}
-
-async function withRejectedDrinkWrite(
-  operation: "INSERT" | "UPDATE" | "DELETE",
-  run: () => Promise<void>,
-) {
-  const db = getDb();
-  await db.exec(
-    rawSql(`CREATE TRIGGER reject_drink_write BEFORE ${operation} ON drinks
-    BEGIN SELECT RAISE(ABORT, 'forced persistence failure'); END`),
-  );
-
-  try {
-    await run();
-  } finally {
-    await db.exec(rawSql("DROP TRIGGER reject_drink_write"));
-  }
 }
 
 describe("createDrinksService", () => {

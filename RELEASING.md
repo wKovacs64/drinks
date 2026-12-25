@@ -12,8 +12,9 @@ release-please create a duplicate changelog entry.
 A push to `main` skips checks and tests when CI already passed for the same commit, which is how
 Renovate's branch automerges land. Dispatch the workflow manually to run them anyway.
 
-A successful push to `main` without a new release deploys to the Fly dev app; a new release deploys
-to production and purges the Fastly cache.
+A push to `main` deploys to the Fly dev app once checks and tests pass, unless its commit title
+starts with `chore(main): release `, the title release-please gives its PRs. Keep that title when
+merging a release PR: the release then deploys to production and purges the Fastly cache instead.
 
 Both Fly apps run with `NODE_ENV=production`. `DEPLOYMENT_ENV=dev` identifies the hosting target;
 it does not enable the local-development safeguards for ImageKit or Fastly. Each app needs its own

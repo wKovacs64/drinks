@@ -153,8 +153,11 @@ jobs:
     name: 🚀 Deploy Dev
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [release]
-    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.release_created != 'true' }}
+    needs: [verified, checks, test]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.verified.outputs.passed == 'true' ||
+      (needs.checks.result == 'success' && needs.test.result == 'success')) &&
+      !startsWith(github.event.head_commit.message, 'chore(main): release ') }}
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7

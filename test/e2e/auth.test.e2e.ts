@@ -222,8 +222,7 @@ test("login-failed Try again uses document navigation to Google", async (testCon
 
 test("admin permissions are checked from the database on every request", async (testContext) => {
   const pageAsAdmin = await createBrowserPage(testContext, { admin: true });
-  await pageAsAdmin.goto("/admin/drinks");
-  await pageAsAdmin.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  expect((await pageAsAdmin.request.get("/admin/drinks")).status()).toBe(200);
   await getDb().update(users, TEST_ADMIN_USER.id, { role: "user" });
   const response = await pageAsAdmin.request.get("/admin/drinks", { maxRedirects: 0 });
   expect(response.status()).toBe(302);

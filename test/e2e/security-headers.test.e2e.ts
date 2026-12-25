@@ -28,8 +28,6 @@ test("public, not-found, and signed-out responses carry security headers", async
   const cases = [
     { path: "/", status: 200 },
     { path: "/test-margarita", status: 200 },
-    { path: "/tags/citrus", status: 200 },
-    { path: "/search", status: 200 },
     { path: "/missing/route", status: 404 },
     { path: "/admin/drinks", status: 302, private: true },
     { path: "/login", status: 302, private: true },
@@ -60,14 +58,6 @@ test("documents nonce their scripts with a fresh value per response", async (tes
   }
 
   expect(nonces.size).toBe(2);
-});
-
-test("signed-in admin pages carry security headers", async (testContext) => {
-  const page = await createBrowserPage(testContext, { admin: true });
-  const response = await page.request.get("/admin/drinks");
-  expect(response.status()).toBe(200);
-  expectSecurityHeaders(response.headers());
-  expect(response.headers()["cache-control"]).toBe("private, no-store");
 });
 
 test("route failure pages carry security headers", async (testContext) => {

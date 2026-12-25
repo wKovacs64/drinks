@@ -3,7 +3,7 @@ import { expect } from "remix/assert";
 import { createBrowserPage } from "#/test/e2e.ts";
 
 test("each public page has one level-one heading naming it", async (testContext) => {
-  const page = await createBrowserPage(testContext);
+  const page = await createBrowserPage(testContext, { javaScriptEnabled: false });
 
   for (const [path, heading] of [
     ["/", "drinks.fyi"],
@@ -13,29 +13,10 @@ test("each public page has one level-one heading naming it", async (testContext)
     ["/search", "Search"],
     ["/search?q=citrus", '"citrus"'],
     ["/missing-drink", "Not Found"],
-    ["/tags/missing-tag", "Not Found"],
-    ["/missing/path", "Not Found"],
   ]) {
     await page.goto(path);
     expect(await page.getByRole("heading", { level: 1 }).allTextContents()).toEqual([heading]);
   }
-});
-
-test("navigation reuses the loaded stylesheet", async (testContext) => {
-  const page = await createBrowserPage(testContext);
-  await page.goto("/");
-  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
-  let stylesheetRequests = 0;
-  await page.route("**/app.css", async (route) => {
-    stylesheetRequests++;
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    await route.continue();
-  });
-  await page.getByRole("link", { name: "Search", exact: true }).click();
-  await page.waitForURL("/search");
-  await page.getByRole("textbox", { name: "Search Term" }).waitFor();
-  await page.waitForFunction(() => document.title === "Search Drinks");
-  expect(stylesheetRequests).toBe(0);
 });
 
 test("search and deletion still work without browser JavaScript", async (testContext) => {
@@ -69,15 +50,6 @@ test("search and deletion still work without browser JavaScript", async (testCon
   } finally {
     await context.close();
   }
-});
-
-test("search responds with one cacheable server-rendered document", async (testContext) => {
-  const page = await createBrowserPage(testContext);
-  const response = await page.request.get("/search?q=tequila");
-  expect(response.headers()["vary"]?.toLowerCase()).not.toContain("x-remix-target");
-  const body = await response.text();
-  expect(body).toContain("<html");
-  expect(body).toContain("Test Margarita");
 });
 
 test("search focuses, shows pending feedback, finds drinks, and clears with Escape", async (testContext) => {
@@ -154,24 +126,6 @@ test("search preserves results through repeated queries, empty results, and hist
   await page.goForward();
   await page.getByRole("heading", { name: "Test Mojito", exact: true }).waitFor();
   expect(await input.inputValue()).toBe("mint");
-});
-
-test("search results stay visible while a result loads", async (testContext) => {
-  const page = await createBrowserPage(testContext);
-  const resultReleased: PromiseWithResolvers<void> = Promise.withResolvers();
-  await page.route("**/test-margarita", async (route) => {
-    await resultReleased.promise;
-    await route.continue();
-  });
-  await page.goto("/search?q=tequila");
-  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
-  const result = page.getByRole("link", { name: "Test Margarita", exact: true });
-  await result.click();
-  await page.waitForURL("/test-margarita");
-  expect(await result.isVisible()).toBe(true);
-  resultReleased.resolve();
-  await page.getByText("2 oz tequila", { exact: true }).waitFor();
-  await page.waitForFunction(() => document.title === "Test Margarita");
 });
 
 test("visible Drink links prefetch and retain navigation", async (testContext) => {

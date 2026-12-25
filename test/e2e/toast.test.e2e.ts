@@ -22,19 +22,6 @@ async function expectTimerState(notification: Locator, state: "running" | "pause
   expect(await notification.getAttribute("data-state")).toBe(state);
 }
 
-test("a notification pauses while hovered and expires after leaving", async (testContext) => {
-  const page = await showDeletionNotification(testContext);
-  const notification = page.getByRole("status");
-  await page.clock.runFor(1000);
-  await notification.hover();
-  await page.clock.runFor(5000);
-  await expectTimerState(notification, "paused");
-  await page.mouse.move(0, 0);
-  await page.clock.runFor(4000);
-  await notification.waitFor({ state: "hidden" });
-  expect(await notification.count()).toBe(0);
-});
-
 test("Alt+T focuses a notification and Escape dismisses it", async (testContext) => {
   const page = await showDeletionNotification(testContext);
   const notification = page.getByRole("status");

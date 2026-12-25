@@ -186,6 +186,27 @@ test("invalid MCP inputs are errors", async (testContext) => {
   }
 });
 
+test("show_drinks looks up at most 100 selected Drinks", async (testContext) => {
+  const { client } = await connect(testContext);
+  const missingSlugs = Array.from({ length: 101 }, (_, index) => `missing-drink-${index}`);
+
+  const atLimit = await client.callTool({
+    name: "show_drinks",
+    arguments: { slugs: missingSlugs.slice(0, 100), view: "summary" },
+  });
+
+  expect(atLimit.content).toEqual([{ type: "text", text: "Drink not found." }]);
+
+  const overLimit = await client.callTool({
+    name: "show_drinks",
+    arguments: { slugs: missingSlugs, view: "summary" },
+  });
+
+  expect(overLimit.isError).toBe(true);
+  expect(overLimit.content).not.toEqual(atLimit.content);
+  expect(JSON.stringify(overLimit.content)).toMatch(/100/);
+});
+
 for (const admin of [false, true]) {
   test(`Unpublished drinks remain indistinguishable from missing Drinks${admin ? " with an Admin website session" : ""}`, async (testContext) => {
     const { client } = await connect(testContext, { admin });

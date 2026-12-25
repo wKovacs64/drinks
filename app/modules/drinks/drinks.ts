@@ -249,22 +249,19 @@ export function createAdminDrinksWriteService({
 
       purgeSearchCache();
 
-      const notices = uploadedImage
-        ? await retireDrinkImage(writeEffects, existingDrink.imageFileId)
-        : [];
-
-      notices.push(
-        ...(await refreshDrinkCache(writeEffects, {
+      const notices = await Promise.all([
+        uploadedImage ? retireDrinkImage(writeEffects, existingDrink.imageFileId) : [],
+        refreshDrinkCache(writeEffects, {
           drinkSlugs: [...new Set([existingDrink.slug, updatedDrink.slug])],
           tagSlugs: toDrinkTagViews([...existingDrink.tags, ...updatedDrink.tags]).map(
             (tag) => tag.slug,
           ),
-        })),
-      );
+        }),
+      ]);
 
       return {
         kind: "success",
-        notices,
+        notices: notices.flat(),
       };
     },
     async delete({ slug }) {
@@ -277,15 +274,16 @@ export function createAdminDrinksWriteService({
       await db.delete(drinks, existingDrink.id);
 
       purgeSearchCache();
-      const notices = await retireDrinkImage(writeEffects, existingDrink.imageFileId);
-      notices.push(
-        ...(await refreshDrinkCache(writeEffects, {
+
+      const notices = await Promise.all([
+        retireDrinkImage(writeEffects, existingDrink.imageFileId),
+        refreshDrinkCache(writeEffects, {
           drinkSlugs: [existingDrink.slug],
           tagSlugs: toDrinkTagViews(existingDrink.tags).map((tag) => tag.slug),
-        })),
-      );
+        }),
+      ]);
 
-      return { kind: "success", notices };
+      return { kind: "success", notices: notices.flat() };
     },
   };
 }

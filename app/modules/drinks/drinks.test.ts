@@ -86,7 +86,7 @@ async function withRejectedDrinkWrite(
 }
 
 describe("createDrinksService", () => {
-  test("reuses successful image placeholders across concurrent and repeated reads", async () => {
+  test("reuses successful image placeholders across concurrent and repeated reads", async (testContext) => {
     let imageRequests = 0;
     requestMocks.use(
       http.get("https://ik.imagekit.io/performance/reused-placeholder.jpg", () => {
@@ -109,6 +109,8 @@ describe("createDrinksService", () => {
       service.getDrinkBySlug({ slug: "test-margarita", viewerRole: "user" }),
     ]);
 
+    const twoHoursLater = Date.now() + 2 * 60 * 60 * 1000;
+    testContext.mock.method(Date, "now", () => twoHoursLater);
     const repeated = await service.getDrinkBySlug({ slug: "test-margarita", viewerRole: "user" });
     expect(first?.drink.image.blurDataUrl).toBe("data:image/webp;base64,AQID");
     expect(concurrent?.drink.image.blurDataUrl).toBe(first?.drink.image.blurDataUrl);

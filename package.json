@@ -30,7 +30,7 @@
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
     "doctor": "remix doctor --strict",
-    "validate": "pnpm format:check && pnpm lint && pnpm run doctor && pnpm typecheck && pnpm test",
+    "validate": "pnpm format:check && pnpm lint && pnpm run doctor && pnpm typecheck && flock -o /tmp/drinks-validate.lock pnpm test",
     "test": "pnpm build:styles && node --env-file=.env.test node_modules/remix/dist/cli-entry.js test",
     "test:watch": "pnpm test --watch",
     "perf": "pnpm build && lhci autorun --config=test/lighthouse/lighthouserc.js",

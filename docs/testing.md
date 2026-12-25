@@ -29,4 +29,8 @@ Call `freezeClock` from `test/e2e.ts` before navigating when a test reads or dri
 toast's expiry; then only `page.clock.runFor` advances page time. Playwright's `clock.install` alone
 keeps following real time, so a slow run can outlast the timer.
 
+`pnpm validate` queues its test run behind any other worktree's on the same machine, because concurrent
+full suites exhaust the CPU and fail on timeouts. It needs `flock` from util-linux, which macOS does
+not ship. `pnpm test` runs immediately.
+
 Performance budgets have their own harness; see [performance budgets](performance.md).

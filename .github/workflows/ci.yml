@@ -108,7 +108,7 @@ jobs:
         run: pnpm install
 
       - name: 📥 Install Chromium
-        run: pnpm exec playwright install chromium --only-shell --with-deps
+        run: pnpm exec playwright install chromium --only-shell
 
       - name: 🩺 Remix tests
         run: pnpm test
@@ -158,7 +158,7 @@ jobs:
         run: pnpm install
 
       - name: 📥 Install Chromium
-        run: pnpm exec playwright install chromium --no-shell --with-deps
+        run: pnpm exec playwright install chromium --no-shell
 
       - name: 🚦 Lighthouse CI
         run: pnpm run perf

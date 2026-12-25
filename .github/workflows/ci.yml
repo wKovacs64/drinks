@@ -15,10 +15,10 @@ permissions:
   actions: write
 
 jobs:
-  format:
-    name: 🔤 Oxfmt
+  checks:
+    name: 🔎 Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 3
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
@@ -38,54 +38,17 @@ jobs:
       - name: 💅 Format check
         run: pnpm run format:check
 
-  lint:
-    name: 🐂 Oxlint
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
-
       - name: 🔬 Lint
+        if: ${{ !cancelled() }}
         run: pnpm run lint
 
       - name: 🧑‍⚕️ Remix doctor
+        if: ${{ !cancelled() }}
         run: pnpm run doctor
 
-  typecheck:
-    name: ʦ TypeScript
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
-
-      - name: 🔎 Type check
-        run: pnpm run typecheck
+      - name: 🛠 Build and type check
+        if: ${{ !cancelled() }}
+        run: pnpm run build
 
   test:
     name: 🩺 Remix tests
@@ -112,29 +75,6 @@ jobs:
 
       - name: 🩺 Remix tests
         run: pnpm test
-
-  build:
-    name: 👷‍♂️ Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: ⬇️ Checkout repo
-        uses: actions/checkout@v7
-
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
-
-      - name: 🛠 Build
-        run: pnpm run build
 
   perf:
     name: 🚦 Lighthouse
@@ -175,7 +115,7 @@ jobs:
     name: 🆕 Release
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [format, lint, typecheck, test, build]
+    needs: [checks, test]
     if: ${{ github.ref == 'refs/heads/main' }}
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}

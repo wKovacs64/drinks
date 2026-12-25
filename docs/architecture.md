@@ -75,9 +75,13 @@ and ImageKit. See [MCP Apps UI guidance](https://developers.openai.com/plugins/b
 A committed Drink write counts as success even if old-image cleanup or a public-cache refresh fails.
 Report these follow-up failures as warnings so an admin is not invited to repeat an already-completed
 write. The Drinks module logs the cause of each follow-up failure. Old-image cleanup and the cache
-refresh start together after the commit, so slow cleanup cannot delay the refresh. Remote effects
-stay outside database transactions; before persistence succeeds, a failure must preserve the original
-error even if compensating cleanup also fails.
+refresh start together after the commit, so slow cleanup cannot delay the refresh. The integration
+modules limit image deletion, including its retries, and the cache purge to 5 seconds each, so a
+stalled service becomes a warning. A timed-out purge may still have been applied; if it was not,
+visitors can see the old page until another purge or the one-year expiry. Image uploads, which run
+before the commit, keep the ImageKit client's 60-second limit per attempt and its two retries.
+Remote effects stay outside database transactions; before persistence succeeds, a failure must
+preserve the original error even if compensating cleanup also fails.
 
 ## Public page caching
 

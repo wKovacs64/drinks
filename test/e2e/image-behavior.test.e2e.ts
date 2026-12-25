@@ -2,6 +2,11 @@ import { test } from "remix/test";
 import { expect } from "remix/assert";
 import { createBrowserPage } from "#/test/e2e.ts";
 
+const candidateTransformations = (srcset: string | null) =>
+  [...(srcset ?? "").matchAll(/https:\S+/g)].map(
+    ([url]) => new URL(url).searchParams.get("tr")?.split(",") ?? [],
+  );
+
 test("images without a CDN render directly without fabricated format or resolution variants", async (testContext) => {
   const page = await createBrowserPage(testContext);
   await page.goto("/");
@@ -83,6 +88,17 @@ test("hosted images preserve format fallbacks and responsive selection at twice 
     await sources.nth(0).getAttribute("srcset"),
   );
   expect(await preload.getAttribute("imagesizes")).toBe(await image.getAttribute("sizes"));
+
+  const avifCandidates = candidateTransformations(await sources.nth(0).getAttribute("srcset"));
+  const webpCandidates = candidateTransformations(await sources.nth(1).getAttribute("srcset"));
+  const fallbackCandidates = candidateTransformations(await image.getAttribute("srcset"));
+  expect(avifCandidates.length > 0).toBe(true);
+  expect(avifCandidates.every((candidate) => candidate.includes("q-60"))).toBe(true);
+  expect(
+    [...webpCandidates, ...fallbackCandidates].some((candidate) =>
+      candidate.some((transformation) => transformation.startsWith("q-")),
+    ),
+  ).toBe(false);
 
   for (const width of [390, 768, 1024, 1280, 1440]) {
     await pageAsAdmin.setViewportSize({ width, height: 900 });

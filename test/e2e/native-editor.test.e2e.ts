@@ -6,7 +6,6 @@ import { drinks } from "#/app/db/schema.ts";
 
 test("native create preserves invalid draft values and saves without JavaScript", async (testContext) => {
   const page = await createBrowserPage(testContext, { admin: true, javaScriptEnabled: false });
-  page.setDefaultTimeout(10000);
   await page.goto("/admin/drinks/new");
   expect(await page.getByLabel("Image", { exact: true }).isVisible()).toBe(true);
   await page.getByLabel("Title", { exact: true }).fill("Native drink");
@@ -51,7 +50,6 @@ test("native create preserves invalid draft values and saves without JavaScript"
 test("native edit preserves validation failures and existing image without JavaScript", async (testContext) => {
   const page = await createBrowserPage(testContext, { admin: true, javaScriptEnabled: false });
   const before = await getDb().findOne(drinks, { where: { slug: "test-margarita" } });
-  page.setDefaultTimeout(10000);
   await page.goto("/admin/drinks/test-margarita/edit");
   await page.getByLabel("Title", { exact: true }).fill("Native edited margarita");
   await page.getByLabel("Slug", { exact: true }).fill("test-mojito");
@@ -76,7 +74,6 @@ test("native edit preserves validation failures and existing image without JavaS
 
 test("soft navigation replaces an editor draft and its save endpoint", async (testContext) => {
   const page = await createBrowserPage(testContext, { admin: true });
-  page.setDefaultTimeout(10000);
   await page.goto("/admin/drinks/test-margarita/edit");
   await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
   await page.getByLabel("Title", { exact: true }).fill("Abandoned draft");

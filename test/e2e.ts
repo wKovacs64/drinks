@@ -4,6 +4,10 @@ import type { TestContext } from "remix/test";
 import { startSeededApp } from "#/test/seeded-app.ts";
 import { afterAwaitingCleanup } from "#/test/cleanup.ts";
 
+const actionTimeout = 10_000;
+
+const coldAssetCompilationTimeout = 30_000;
+
 export async function createBrowserPage(
   testContext: TestContext,
   options: { admin?: boolean; javaScriptEnabled?: boolean; timezoneId?: string } = {},
@@ -23,6 +27,9 @@ export async function createBrowserPage(
     const customPage = page;
     afterAwaitingCleanup(testContext, () => customPage.close());
   }
+
+  page.setDefaultTimeout(actionTimeout);
+  page.setDefaultNavigationTimeout(coldAssetCompilationTimeout);
 
   if (app.adminSessionCookie)
     await page.context().addCookies([{ ...app.adminSessionCookie, url: app.baseUrl }]);

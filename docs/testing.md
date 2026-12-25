@@ -24,6 +24,9 @@ Access logging is disabled in test mode. Tests that deliberately cause errors ca
 their expected `console.error` calls with `testContext.mock.method`, which restores the logger after
 each test. Keep unexpected errors visible.
 
+Pages from `createBrowserPage` give up on a missing element or condition after 10 seconds. Navigation
+keeps 30 seconds because the first page load in each file compiles the browser modules.
+
 Wait for `document.documentElement.dataset.remixReady === "true"` before using hydrated controls.
 Call `freezeClock` from `test/e2e.ts` before navigating when a test reads or drives a timer, such as a
 toast's expiry; then only `page.clock.runFor` advances page time. Playwright's `clock.install` alone

@@ -119,3 +119,28 @@ test("a failed drink navigation displays its exception document instead of retai
   expect(await page.locator("header").count()).toBe(0);
   expectLoggedError(ValidationError);
 });
+
+test("a committed save whose drinks list fails displays the list's error document", async (testContext) => {
+  const page = await createBrowserPage(testContext, { admin: true });
+  const expectLoggedError = captureRouteErrors(testContext);
+  await page.goto("/admin/drinks/test-margarita/edit");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  await getDb().exec(
+    rawSql("UPDATE drinks SET created_at = 9999999999999999 WHERE slug = 'test-mojito'"),
+  );
+  await page.getByRole("button", { name: "Update Drink" }).click();
+  await page.getByRole("heading", { name: "Server error", exact: true }).waitFor();
+  expect(new URL(page.url()).pathname).toBe("/admin/drinks");
+  expectLoggedError(DataTableDatabaseError);
+});
+
+test("a failed sign-out displays the server's error response", async (testContext) => {
+  const page = await createBrowserPage(testContext, { admin: true });
+  await page.goto("/admin/drinks");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  await page.route("**/logout", (route) =>
+    route.fulfill({ status: 500, contentType: "text/plain", body: "Internal Server Error" }),
+  );
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByText("Internal Server Error").waitFor();
+});

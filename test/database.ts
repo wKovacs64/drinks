@@ -61,3 +61,20 @@ export async function resetAndSeedDatabase() {
   await db.create(users, TEST_ADMIN_USER);
   await db.createMany(drinks, TEST_DRINKS);
 }
+
+export async function withRejectedDrinkWrite(
+  operation: "INSERT" | "UPDATE" | "DELETE",
+  run: () => Promise<void>,
+) {
+  const db = getDb();
+  await db.exec(
+    rawSql(`CREATE TRIGGER reject_drink_write BEFORE ${operation} ON drinks
+    BEGIN SELECT RAISE(ABORT, 'forced persistence failure'); END`),
+  );
+
+  try {
+    await run();
+  } finally {
+    await db.exec(rawSql("DROP TRIGGER reject_drink_write"));
+  }
+}

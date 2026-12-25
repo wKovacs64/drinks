@@ -22,9 +22,12 @@ Failed submissions reload the editor and render it with the submitted values and
 browser runtime, the editor awaits its crop, puts it on the image input, and resubmits as a frame
 navigation, so the client entry keeps its draft and selected image across a 400; the adapter omits
 the reselect-image notice for frame requests. The form's `rmx:navigation` event tracks that save
-until it completes, is cancelled, or fails. Frame requests that fail the admin session check get a
-401 sign-in page instead of the login redirect, because the frame resolver fetches same-origin only
-and cannot follow the hop to Google; its link uses document navigation.
+until it completes, is cancelled, or fails. The frame resolver in `app/actions/public/entry.ts` shows
+a page's 5xx as a document, but leaves a POST's 5xx to its form, so the editor keeps its draft and the
+Drink list keeps its filter and sorting. Each reports the failure from `rmx:navigation`; a form
+without such a handler uses document navigation, as Sign out does. Frame requests that fail the admin
+session check get a 401 sign-in page instead of the login redirect, because the frame resolver
+fetches same-origin only and cannot follow the hop to Google; its link uses document navigation.
 [ADR-0001](adr/0001-admin-drink-write-route-adapters.md) and [ADR-0002](adr/0002-admin-drink-write-route-adapter-owns-web-translation.md) record this seam.
 
 ## Browser and assets

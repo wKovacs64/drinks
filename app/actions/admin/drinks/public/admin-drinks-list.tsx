@@ -1,5 +1,12 @@
 import { routes } from "#/app/routes.ts";
-import { clientEntry, on, type Handle, type RemixNode } from "remix/component";
+import {
+  clientEntry,
+  navigate,
+  on,
+  type Handle,
+  type NavigationEvent,
+  type RemixNode,
+} from "remix/component";
 import { classes } from "#/app/core/public/strings.ts";
 import type { AdminDrinkListItem } from "#/app/modules/drinks/drinks.ts";
 
@@ -65,10 +72,14 @@ function SortArrow(handle: Handle<{ direction: "ascending" | "descending" | unde
 }
 
 function DrinkRow(
-  handle: Handle<{ drink: Drink; viewerTimeZoneFormatter: Intl.DateTimeFormat | undefined }>,
+  handle: Handle<{
+    drink: Drink;
+    viewerTimeZoneFormatter: Intl.DateTimeFormat | undefined;
+    onDelete: (navigation: NavigationEvent) => Promise<void>;
+  }>,
 ) {
   return () => {
-    const { drink, viewerTimeZoneFormatter } = handle.props;
+    const { drink, viewerTimeZoneFormatter, onDelete } = handle.props;
 
     return (
       <tr className="border-b border-zinc-800/50 hover:bg-zinc-800/30">
@@ -116,11 +127,14 @@ function DrinkRow(
             method="post"
             action={drink.presentation.deleteAction}
             className="ml-4 inline"
-            mix={on("submit", (event) => {
-              if (!confirm("Are you sure you want to delete this drink?")) {
-                event.preventDefault();
-              }
-            })}
+            mix={[
+              on("submit", (event) => {
+                if (!confirm("Are you sure you want to delete this drink?")) {
+                  event.preventDefault();
+                }
+              }),
+              on<HTMLFormElement, "rmx:navigation">("rmx:navigation", onDelete),
+            ]}
           >
             <button type="submit" className="text-zinc-500 hover:text-red-400">
               Delete
@@ -137,6 +151,7 @@ export const AdminDrinksList = clientEntry(
   function AdminDrinksList(handle: Handle<{ drinks: Drink[] }>) {
     let filter = "";
     let sort: DrinkSort = { status: "serverOrder" };
+    let undeletedDrinkTitle: string | undefined;
     let viewerTimeZoneFormatter: Intl.DateTimeFormat | undefined;
     handle.queueTask(() => {
       viewerTimeZoneFormatter = new Intl.DateTimeFormat("en-US", {
@@ -157,6 +172,21 @@ export const AdminDrinksList = clientEntry(
     function handleSort(key: SortableColumn) {
       sort = nextSort(sort, key);
       void handle.update();
+    }
+
+    async function followDelete(navigation: NavigationEvent, title: string) {
+      undeletedDrinkTitle = undefined;
+      void handle.update();
+
+      try {
+        await navigation.finished;
+      } catch {
+        if (handle.signal.aborted) return;
+        undeletedDrinkTitle = title;
+        void handle.update();
+        // The failed navigation leaves the POST-only delete URL in the address bar.
+        void navigate(routes.admin.drinks.index.href(), { history: "replace" });
+      }
     }
 
     return () => {
@@ -194,6 +224,15 @@ export const AdminDrinksList = clientEntry(
               Add Drink
             </a>
           </div>
+
+          {undeletedDrinkTitle ? (
+            <p
+              role="alert"
+              className="mb-4 rounded border border-red-700 bg-red-950/50 px-4 py-3 text-red-300"
+            >
+              Unable to delete {undeletedDrinkTitle}. Please try again.
+            </p>
+          ) : null}
 
           <input
             type="text"
@@ -245,6 +284,7 @@ export const AdminDrinksList = clientEntry(
                     key={drink.id}
                     drink={drink}
                     viewerTimeZoneFormatter={viewerTimeZoneFormatter}
+                    onDelete={(navigation) => followDelete(navigation, drink.title)}
                   />
                 ))}
               </tbody>

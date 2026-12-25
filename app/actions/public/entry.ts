@@ -1,4 +1,4 @@
-import { run } from "remix/component";
+import { defaultResolveFrame, run } from "remix/component";
 import type * as MultipleImportMapsPolyfill from "remix/multiple-import-maps-polyfill";
 import { supportsMultipleImportMaps } from "./import-map-support.ts";
 
@@ -14,7 +14,19 @@ function isComponent(value: unknown): value is Component {
   return typeof value === "function";
 }
 
+async function fetchShowingServerErrorPages(url: string, init: RequestInit) {
+  const response = await fetch(url, init);
+  const isPageRequest = init.method?.toLowerCase() !== "post" || response.redirected;
+
+  // A failed POST stays with the form that sent it: a GET of its action would lose the form's state.
+  if (response.status >= 500 && isPageRequest) window.location.assign(response.url);
+
+  return response;
+}
+
 const app = run({
+  resolveFrame: (src, options) =>
+    defaultResolveFrame(src, options, { fetch: fetchShowingServerErrorPages }),
   async loadModule(moduleUrl, exportName) {
     const module: unknown = (await supportsMultipleImportMaps)
       ? await import(moduleUrl)
@@ -39,19 +51,8 @@ const app = run({
   },
 });
 
-function isFrameRejectionOfServerErrorPage(errorMessage: string) {
-  return /^Failed to resolve frame: 5\d{2}\b/.test(errorMessage);
-}
-
-function showServerErrorPageAsDocument() {
-  window.location.assign(app.frames.top.src);
-}
-
 app.addEventListener("error", (event) => {
   console.error("Remix browser runtime failed", event.error);
-
-  if (event.error instanceof Error && isFrameRejectionOfServerErrorPage(event.error.message))
-    showServerErrorPageAsDocument();
 });
 
 await app.ready();

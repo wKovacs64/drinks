@@ -22,7 +22,7 @@ export function AdminLayout(
           </div>
           <div className="flex items-center gap-4">
             <span className="text-zinc-400">{handle.props.user.email}</span>
-            <form method="post" action={routes.auth.logout.href()}>
+            <form method="post" action={routes.auth.logout.href()} data-rmx-document>
               <button type="submit" className="text-zinc-500 hover:text-white">
                 Sign out
               </button>

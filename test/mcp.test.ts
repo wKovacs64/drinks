@@ -65,6 +65,8 @@ test("public MCP clients discover read-only Drink tools and retrieve the associa
 
   if (!("text" in card)) throw new Error("Expected an HTML card");
   expect(card.text.trim().length).toBeGreaterThan(0);
+  const lengthExceededWhenEveryZodLocaleIsBundled = 500_000;
+  expect(card.text.length).toBeLessThan(lengthExceededWhenEveryZodLocaleIsBundled);
 });
 
 test("recipe details reach the widget while model-visible results contain only Drink slugs", async (testContext) => {

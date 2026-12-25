@@ -1,4 +1,5 @@
-import { createRouter, type Middleware, type RouterContext } from "remix/router";
+import { constants } from "node:zlib";
+import { createRouter, type RouterContext } from "remix/router";
 import { render } from "remix/middleware/render";
 import { staticFiles } from "remix/middleware/static";
 import { cop } from "remix/middleware/cop";
@@ -33,7 +34,8 @@ const renderMiddleware = render({
   onError: (error) => console.error("Remix rendering failed", error),
 });
 
-const leaveCompressionToFastlyAndFlyProxy: Middleware = (_context, next) => next();
+const varyOnResponsesOfEverySize = 0;
+const brotliQualityForPerRequestCompression = 5;
 
 const sessionMiddleware = getIdentitySessionMiddleware();
 const authMiddleware = getIdentityAuthMiddleware();
@@ -45,12 +47,14 @@ export const router = createRouter({
       colors: false,
       log: process.env.NODE_ENV === "test" ? () => undefined : undefined,
     }),
-    process.env.NODE_ENV === "production"
-      ? leaveCompressionToFastlyAndFlyProxy
-      : compression({
-          filterMediaType: (mediaType) =>
-            mediaType !== "text/event-stream" && isCompressibleMimeType(mediaType),
-        }),
+    compression({
+      threshold: varyOnResponsesOfEverySize,
+      filterMediaType: (mediaType) =>
+        mediaType !== "text/event-stream" && isCompressibleMimeType(mediaType),
+      brotli: {
+        params: { [constants.BROTLI_PARAM_QUALITY]: brotliQualityForPerRequestCompression },
+      },
+    }),
     mcp,
     cop(),
     staticFiles("./public", { index: false }),

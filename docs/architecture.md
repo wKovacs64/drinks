@@ -91,3 +91,10 @@ own; CI purges `all` on deploy. Drink slugs, Tag slugs, and the fixed keys (`all
 `search`, `tags`) share one namespace, so a slug equal to another key over-purges and never leaves
 a page stale.
 `app/integrations/fastly.ts` is transport only: it sends a list of keys to Fastly's purge API.
+
+The router compresses every compressible response except event streams, whatever its size, because
+Remix's `compression()` adds the `Vary: Accept-Encoding` that makes Fastly store one copy per
+encoding. Fly Proxy compresses text responses the app leaves uncompressed, even ones of a few bytes,
+without that header, so Fastly would serve the first requested encoding to every client. Fastly
+absorbs the compression cost for public pages and assets; Admin, authentication, and `/mcp` JSON
+responses are compressed on each request.

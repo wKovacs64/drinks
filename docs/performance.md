@@ -16,21 +16,20 @@ in-memory database seeded with the test Drinks, then audits `/`, `/test-margarit
 Chromium. Assertions use the median run. Reports are written to `.lighthouseci/reports`; CI uploads
 them as the `lighthouse-reports` artifact.
 
-| Metric                                  | Budget                        | Level |
-| --------------------------------------- | ----------------------------- | ----- |
-| Largest Contentful Paint                | 2500 ms                       | warn  |
-| Total Blocking Time (lab proxy for INP) | 200 ms                        | warn  |
-| Cumulative Layout Shift                 | 0.05                          | error |
-| Server response time (TTFB)             | 200 ms                        | warn  |
-| Script bytes, uncompressed              | 180 KiB; 220 KiB on `/search` | error |
-| Performance score                       | 90                            | warn  |
+| Metric                                  | Budget                       | Level |
+| --------------------------------------- | ---------------------------- | ----- |
+| Largest Contentful Paint                | 2500 ms                      | warn  |
+| Total Blocking Time (lab proxy for INP) | 200 ms                       | warn  |
+| Cumulative Layout Shift                 | 0.05                         | error |
+| Server response time (TTFB)             | 200 ms                       | warn  |
+| Script transfer (Brotli plus headers)   | 75 KiB; 101 KiB on `/search` | error |
+| Performance score                       | 90                           | warn  |
 
 The `Source Sans 3 Fallback` metric overrides in `app/assets/app.css` come from
 [fontpie](https://github.com/pixel-point/fontpie) and keep the web font swap from shifting layout.
 Regenerate them with fontpie when the font changes.
 
 The lab setup differs from production: seeded Drinks use a same-origin JPEG rather than ImageKit, so
-pages render no AVIF/WebP sources, responsive candidates, or image preloads, and the server sends
-uncompressed responses because production leaves compression to Fastly and Fly Proxy. Treat the
-numbers as regression guards, not field predictions. Budgets live in
+pages render no AVIF/WebP sources, responsive candidates, or image preloads. Treat the numbers
+as regression guards, not field predictions. Budgets live in
 [`test/lighthouse/lighthouserc.js`](../test/lighthouse/lighthouserc.js).

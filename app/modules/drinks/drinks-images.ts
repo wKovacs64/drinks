@@ -3,6 +3,9 @@ import { imageUrl } from "#/app/core/public/images.ts";
 const FALLBACK_BLUR_DATA_URL =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
+// ImageKit normally answers in under 300 ms and has taken 680 ms on a cache miss. Fastly can keep a
+// page rendered with the fallback for up to a year, so slow successes get generous headroom.
+const PLACEHOLDER_TIMEOUT_MS = 3000;
 const MAX_CACHED_PLACEHOLDERS = 128;
 const blurPlaceholders = new Map<string, Promise<string>>();
 
@@ -36,7 +39,9 @@ export async function generateBlurDataUrl(imageUrlSource: string): Promise<strin
 
 async function fetchBlurDataUrl(blurredImageUrl: string): Promise<string> {
   try {
-    const blurredImageResponse = await fetch(blurredImageUrl);
+    const blurredImageResponse = await fetch(blurredImageUrl, {
+      signal: AbortSignal.timeout(PLACEHOLDER_TIMEOUT_MS),
+    });
 
     if (!blurredImageResponse.ok) {
       return FALLBACK_BLUR_DATA_URL;

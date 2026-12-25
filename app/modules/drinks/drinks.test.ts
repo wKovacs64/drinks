@@ -171,6 +171,61 @@ describe("createDrinksService", () => {
     expect(imageRequests).toBe(2);
   });
 
+  for (const stalledPart of ["headers", "body"]) {
+    test(`stops waiting for placeholder ${stalledPart} that never finish and retries on the next read`, async (testContext) => {
+      const timeLimit = new AbortController();
+      const timeout = testContext.mock.method(AbortSignal, "timeout", () => timeLimit.signal);
+      const requestReceived = Promise.withResolvers<undefined>();
+      const headersReceived = Promise.withResolvers<undefined>();
+      const interceptedFetch = globalThis.fetch;
+      testContext.mock.method(globalThis, "fetch", async (...args: Parameters<typeof fetch>) => {
+        const response = await interceptedFetch(...args);
+        headersReceived.resolve(undefined);
+
+        return response;
+      });
+      const imageUrl = `https://ik.imagekit.io/performance/stalled-${stalledPart}.jpg`;
+      const headers = { "Content-Type": "image/webp" };
+      let imageRequests = 0;
+      requestMocks.use(
+        http.get(imageUrl, () => {
+          imageRequests++;
+          requestReceived.resolve(undefined);
+
+          if (imageRequests > 1) return new HttpResponse(new Uint8Array([1]), { headers });
+
+          if (stalledPart === "headers") return new Promise<never>(() => undefined);
+
+          const stalledBody = new ReadableStream<Uint8Array>({
+            start: (controller) => controller.enqueue(new Uint8Array([1])),
+          });
+
+          return new HttpResponse(stalledBody, { headers });
+        }),
+      );
+      await getDb().updateMany(
+        drinks,
+        { image_url: imageUrl },
+        { where: { slug: "test-margarita" } },
+      );
+      const service = createReadOnlyService();
+
+      const readDrink = () =>
+        service.getDrinkBySlug({ slug: "test-margarita", viewerRole: "user" });
+
+      const stalledRead = readDrink();
+      await (stalledPart === "headers" ? requestReceived : headersReceived).promise;
+      timeLimit.abort();
+      const stalled = await stalledRead;
+      expect(stalled?.drink.image.blurDataUrl).toMatch(/^data:image\/gif;/);
+
+      timeout.mock.restore?.();
+      const recovered = await readDrink();
+      expect(recovered?.drink.image.blurDataUrl).toBe("data:image/webp;base64,AQ==");
+      expect(imageRequests).toBe(2);
+    });
+  }
+
   test("returns published drinks", async () => {
     await setDrinkStatus("test-old-fashioned", "unpublished");
     const publishedDrinks = await createDrinksService({ db: getDb() }).getPublishedDrinks();

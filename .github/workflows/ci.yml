@@ -137,7 +137,15 @@ jobs:
         run: pnpm run build
 
   perf:
-    name: 🚦 Lighthouse
+    name: 🚦 Lighthouse (${{ matrix.pages.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        pages:
+          - name: gallery
+            urls: --collect.url=http://localhost:4173/ --collect.url=http://localhost:4173/test-margarita
+          - name: search
+            urls: --collect.url=http://localhost:4173/search --collect.url=http://localhost:4173/search?q=citrus
     runs-on: ubuntu-latest
     timeout-minutes: 6
     if: ${{ github.ref != 'refs/heads/main' }}
@@ -161,13 +169,13 @@ jobs:
         run: pnpm exec playwright install chromium --no-shell --with-deps
 
       - name: 🚦 Lighthouse CI
-        run: pnpm run perf --collect.numberOfRuns=1
+        run: pnpm run perf --collect.numberOfRuns=1 ${{ matrix.pages.urls }}
 
       - name: 📄 Upload reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: lighthouse-reports
+          name: lighthouse-reports-${{ matrix.pages.name }}
           path: .lighthouseci/reports
           retention-days: 7
 

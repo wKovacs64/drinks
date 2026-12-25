@@ -11,11 +11,12 @@ pnpm exec playwright install chromium --no-shell
 pnpm perf
 ```
 
-`pnpm perf` builds the app, starts `server.ts` with `NODE_ENV=production`, `.env.test` values, and an
-in-memory database seeded with the test Drinks, then audits `/`, `/test-margarita`, `/search`, and
-`/search?q=citrus` three times each with Lighthouse's default mobile emulation in Playwright's
-Chromium. Assertions use the median run, so compare timings from local runs, not CI's single audit. Reports are written to `.lighthouseci/reports`; CI uploads
-them as the `lighthouse-reports` artifact.
+`pnpm perf` builds the app, starts `server.ts` with `NODE_ENV=production`, `.env.test` values, and
+an in-memory database seeded with the test Drinks, then audits `/`, `/test-margarita`, `/search`,
+and `/search?q=citrus` three times each with Lighthouse's default mobile emulation in Playwright's
+Chromium. Assertions use the median run, so compare timings from local runs, not CI's single audit.
+Reports are written to `.lighthouseci/reports`; CI audits the gallery and search pages on separate
+runners and uploads a `lighthouse-reports-*` artifact from each.
 
 | Metric                                  | Budget                        | Level |
 | --------------------------------------- | ----------------------------- | ----- |

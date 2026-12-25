@@ -45,12 +45,12 @@ export const router = createRouter({
       colors: false,
       log: process.env.NODE_ENV === "test" ? () => undefined : undefined,
     }),
-    process.env.NODE_ENV === "production"
-      ? leaveCompressionToFastlyAndFlyProxy
-      : compression({
+    process.env.NODE_ENV === "development"
+      ? compression({
           filterMediaType: (mediaType) =>
             mediaType !== "text/event-stream" && isCompressibleMimeType(mediaType),
-        }),
+        })
+      : leaveCompressionToFastlyAndFlyProxy,
     mcp,
     cop(),
     staticFiles("./public", { index: false }),

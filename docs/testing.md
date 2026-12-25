@@ -20,7 +20,8 @@ handlers. Each E2E file also gets its own browser. Tests within a file run seque
 resets remain isolated. Use
 `pnpm test --concurrency 1` when debugging a single worker.
 
-Access logging is disabled in test mode. Tests that deliberately cause errors capture and assert
+The test server sends uncompressed responses, as production does, and builds no source maps; together
+those take about a third of the suite's CPU time. Access logging is disabled in test mode. Tests that deliberately cause errors capture and assert
 their expected `console.error` calls with `testContext.mock.method`, which restores the logger after
 each test. Keep unexpected errors visible.
 

@@ -21,6 +21,15 @@ export type DrinkView = DrinkSummaryView & {
   tags: DrinkTagView[];
 };
 
+export type SelectedDrinkView = {
+  title: string;
+  slug: string;
+  imageUrl: string;
+  ingredients: string[];
+  calories: number;
+  notesHtml?: string | null;
+};
+
 export { drinkDraftSchema, drinkStatusValues };
 
 export type DrinkDraft = InferOutput<typeof drinkDraftSchema>;
@@ -123,9 +132,11 @@ export interface DrinksService {
   }) => Promise<DrinkForViewer | null>;
   getDrinksByTagSlug: (input: { tagSlug: string }) => Promise<DrinksByTagSlug | null>;
   getAllTags: () => Promise<DrinkTagView[]>;
-  searchPublishedDrinks: (input: {
-    query: string;
-    preferExactTitle?: boolean;
-  }) => Promise<DrinkSummaryView[]>;
+  getSelectedDrinks: (input: {
+    slugs: string[];
+    includeNotes: boolean;
+  }) => Promise<SelectedDrinkView[] | null>;
+  searchPublishedDrinks: (input: { query: string }) => Promise<DrinkSummaryView[]>;
+  searchPublishedDrinkSlugs: (input: { query: string }) => Promise<string[]>;
   findDrinkEditorBySlug: (slug: string) => Promise<DrinkEditor | null>;
 }

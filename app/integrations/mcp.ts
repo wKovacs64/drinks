@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { Middleware } from "remix/router";
 import { createMatcher } from "remix/route-pattern/match";
 import { getDb } from "#/app/db/client.ts";
-import { createDrinksService, type DrinkSummaryView } from "#/app/modules/drinks/drinks.ts";
+import { createDrinksService, type SelectedDrinkView } from "#/app/modules/drinks/drinks.ts";
 import { routes } from "#/app/routes.ts";
 import { cardResultSchema, searchResultSchema } from "#/app/integrations/mcp/public/recipe.ts";
 import {
@@ -29,13 +29,16 @@ export const mcpHandler = createMcpHandler(({ requestInfo }) => {
   if (!requestInfo) throw new Error("MCP requires an HTTP request");
   const origin = new URL(requestInfo.url).origin;
 
-  const toSummary = (drink: DrinkSummaryView) => ({
+  const toRecipe = (
+    drink: SelectedDrinkView,
+  ): z.infer<typeof cardResultSchema>["drinks"][number] => ({
     title: drink.title,
     slug: drink.slug,
     ingredients: drink.ingredients,
     calories: drink.calories,
-    imageUrl: new URL(drink.image.url, origin).href,
+    imageUrl: new URL(drink.imageUrl, origin).href,
     sourceUrl: new URL(routes.drinks.show.href({ slug: drink.slug }), origin).href,
+    notes: drink.notesHtml,
   });
 
   const server = new McpServer(
@@ -77,15 +80,15 @@ export const mcpHandler = createMcpHandler(({ requestInfo }) => {
       annotations,
     },
     async ({ query }) => {
-      const results = await drinks.searchPublishedDrinks({ query, preferExactTitle: true });
-      const structuredContent = { drinks: results.map(({ slug }) => ({ slug })) };
+      const slugs = await drinks.searchPublishedDrinkSlugs({ query });
+      const structuredContent = { drinks: slugs.map((slug) => ({ slug })) };
 
       return {
         content: [
           {
             type: "text",
             text:
-              results.length > 0
+              slugs.length > 0
                 ? "Matching Drink references found. No cards have been displayed. Call show_drinks once with all returned slugs in result order unless the user requests a subset, using recipe for preparation requests or summary otherwise."
                 : "No matching drinks.fyi recipes found.",
           },
@@ -113,20 +116,13 @@ export const mcpHandler = createMcpHandler(({ requestInfo }) => {
       _meta: { ui: { resourceUri: cardUri } },
     },
     async ({ slugs, view }) => {
-      const results = await Promise.all(
-        slugs.map((slug) => drinks.getDrinkBySlug({ slug, viewerRole: "user" })),
-      );
+      const selectedDrinks = await drinks.getSelectedDrinks({
+        slugs,
+        includeNotes: view === "recipe",
+      });
 
-      const recipes: z.infer<typeof cardResultSchema>["drinks"] = [];
-
-      for (const result of results) {
-        if (!result)
-          return { isError: true, content: [{ type: "text", text: "Drink not found." }] };
-        const recipe: (typeof recipes)[number] = toSummary(result.drink);
-
-        if (view === "recipe") recipe.notes = result.drink.notesHtml;
-        recipes.push(recipe);
-      }
+      if (!selectedDrinks)
+        return { isError: true, content: [{ type: "text", text: "Drink not found." }] };
 
       return {
         content: [
@@ -135,8 +131,8 @@ export const mcpHandler = createMcpHandler(({ requestInfo }) => {
             text: "The selected Drink cards are displayed in the requested view. End the response here. Do not display another view, add text, images or another recipe preview.",
           },
         ],
-        structuredContent: { drinks: recipes.map(({ slug }) => ({ slug })) },
-        _meta: { drinks: recipes },
+        structuredContent: { drinks: slugs.map((slug) => ({ slug })) },
+        _meta: { drinks: selectedDrinks.map(toRecipe) },
       };
     },
   );

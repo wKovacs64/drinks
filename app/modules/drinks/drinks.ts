@@ -1,13 +1,14 @@
 export * from "./drinks-contract.ts";
 
 import { randomUUID } from "node:crypto";
+import { inList } from "remix/data-table/operators";
 
 import type { getDb } from "#/app/db/client.ts";
 import { drinks } from "#/app/db/schema.ts";
 import { toDrink } from "./drinks-rows.ts";
 import { purgeSearchCache, searchDrinks } from "./drinks-search.ts";
 import { toDrinkTagViews } from "./drinks-tags.ts";
-import { toDrinkSummaryViews, toDrinkView } from "./drinks-views.ts";
+import { toDrinkSummaryViews, toDrinkView, toSelectedDrinkView } from "./drinks-views.ts";
 
 export { purgeSearchCache };
 
@@ -145,18 +146,41 @@ export function createDrinksService(deps: { db: Db }): DrinksService {
         drinks: await toDrinkSummaryViews(matchingDrinks),
       };
     },
-    async searchPublishedDrinks({ query, preferExactTitle = false }) {
+    async getSelectedDrinks({ slugs, includeNotes }) {
+      const rows = await deps.db.findMany(drinks, { where: inList("slug", slugs) });
+
+      const publishedDrinksBySlug = new Map(
+        rows
+          .map(toDrink)
+          .filter((drink) => drink.status === "published")
+          .map((drink) => [drink.slug, drink]),
+      );
+
+      const selectedDrinks = slugs
+        .map((slug) => publishedDrinksBySlug.get(slug))
+        .filter((drink) => drink !== undefined);
+
+      if (selectedDrinks.length !== slugs.length) {
+        return null;
+      }
+
+      return selectedDrinks.map((drink) => toSelectedDrinkView(drink, { includeNotes }));
+    },
+    async searchPublishedDrinks({ query }) {
       if (!query) {
         return [];
       }
 
+      return toDrinkSummaryViews(await searchDrinks(deps.db, query));
+    },
+    async searchPublishedDrinkSlugs({ query }) {
       const matchingDrinks = await searchDrinks(deps.db, query);
 
-      const exactTitleMatch = preferExactTitle
-        ? matchingDrinks.find((drink) => drink.title.toLowerCase() === query.trim().toLowerCase())
-        : undefined;
+      const exactTitleMatch = matchingDrinks.find(
+        (drink) => drink.title.toLowerCase() === query.trim().toLowerCase(),
+      );
 
-      return toDrinkSummaryViews(exactTitleMatch ? [exactTitleMatch] : matchingDrinks);
+      return (exactTitleMatch ? [exactTitleMatch] : matchingDrinks).map((drink) => drink.slug);
     },
     async findDrinkEditorBySlug(slug) {
       const drink = await findDrinkBySlug(deps.db, slug);

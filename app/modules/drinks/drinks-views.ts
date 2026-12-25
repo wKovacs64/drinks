@@ -1,4 +1,4 @@
-import type { DrinkSummaryView, DrinkView } from "./drinks-contract.ts";
+import type { DrinkSummaryView, DrinkView, SelectedDrinkView } from "./drinks-contract.ts";
 import { generateBlurDataUrl } from "./drinks-images.ts";
 import { markdownToAllowlistedHtml } from "./drinks-markdown.ts";
 import type { Drink } from "./drinks-rows.ts";
@@ -11,9 +11,27 @@ export function toDrinkSummaryViews(drinks: Drink[]): Promise<DrinkSummaryView[]
 export async function toDrinkView(drink: Drink): Promise<DrinkView> {
   return {
     ...(await toDrinkSummaryView(drink)),
-    notesHtml: drink.notes && markdownToAllowlistedHtml(drink.notes),
+    notesHtml: toNotesHtml(drink),
     tags: toDrinkTagViews(drink.tags),
   };
+}
+
+export function toSelectedDrinkView(
+  drink: Drink,
+  { includeNotes }: { includeNotes: boolean },
+): SelectedDrinkView {
+  return {
+    title: drink.title,
+    slug: drink.slug,
+    imageUrl: drink.imageUrl,
+    ingredients: drink.ingredients,
+    calories: drink.calories,
+    ...(includeNotes && { notesHtml: toNotesHtml(drink) }),
+  };
+}
+
+function toNotesHtml(drink: Drink): string | null {
+  return drink.notes && markdownToAllowlistedHtml(drink.notes);
 }
 
 async function toDrinkSummaryView(drink: Drink): Promise<DrinkSummaryView> {

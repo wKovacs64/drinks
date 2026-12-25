@@ -1,12 +1,14 @@
 import { test, type TestContext } from "remix/test";
 import { expect } from "remix/assert";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { http, HttpResponse } from "msw/http";
 import { z } from "zod";
 import { startSeededApp } from "#/test/seeded-app.ts";
 import { cardResultSchema, searchResultSchema } from "#/app/integrations/mcp/public/recipe.ts";
 import { getDb } from "#/app/db/client.ts";
 import { drinks } from "#/app/db/schema.ts";
 import { afterAwaitingCleanup } from "#/test/cleanup.ts";
+import { server as requestMocks } from "#/test/server.ts";
 
 async function connect(testContext: TestContext, { admin = false } = {}) {
   const app = await startSeededApp({ admin });
@@ -130,6 +132,50 @@ test("displaying multiple summaries preserves selected order and omits preparati
 
   expect(unavailable.isError).toBe(true);
   expect(unavailable["_meta"]?.drinks).toBeUndefined();
+});
+
+test("one Unpublished drink among the selected Drinks fails the whole request", async (testContext) => {
+  const { client } = await connect(testContext);
+  await getDb().update(drinks, "test-drink-2", { status: "unpublished" });
+
+  for (const view of ["summary", "recipe"]) {
+    const result = await client.callTool({
+      name: "show_drinks",
+      arguments: { slugs: ["test-margarita", "test-mojito", "test-old-fashioned"], view },
+    });
+
+    expect(result.isError).toBe(true);
+    expect(result.content).toEqual([{ type: "text", text: "Drink not found." }]);
+    expect(result["_meta"]?.drinks).toBeUndefined();
+  }
+});
+
+test("neither tool requests Drink images from ImageKit", async (testContext) => {
+  const { client } = await connect(testContext);
+  const imageUrl = "https://ik.imagekit.io/test/drinks/mcp-margarita.jpg";
+  let imageRequests = 0;
+  requestMocks.use(
+    http.get("https://ik.imagekit.io/*", () => {
+      imageRequests++;
+
+      return new HttpResponse(null, { status: 503 });
+    }),
+  );
+  await getDb().update(drinks, "test-drink-1", { image_url: imageUrl });
+
+  const search = await client.callTool({ name: "search_drinks", arguments: { query: "tequila" } });
+  expect(search.structuredContent).toEqual({ drinks: [{ slug: "test-margarita" }] });
+
+  for (const view of ["summary", "recipe"]) {
+    const result = await client.callTool({
+      name: "show_drinks",
+      arguments: { slugs: ["test-margarita"], view },
+    });
+
+    expect(cardResultSchema.parse(result["_meta"]).drinks[0].imageUrl).toBe(imageUrl);
+  }
+
+  expect(imageRequests).toBe(0);
 });
 
 test("MCP exact titles return only that Drink while partial, ingredient and website searches stay broad", async (testContext) => {

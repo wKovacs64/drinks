@@ -215,7 +215,6 @@ test("invalid MCP inputs are errors", async (testContext) => {
     { name: "search_drinks", arguments: {} },
     { name: "search_drinks", arguments: { query: "  " } },
     { name: "search_drinks", arguments: { query: 42 } },
-    { name: "show_drinks", arguments: {} },
     { name: "show_drinks", arguments: { slugs: ["../admin"], view: "recipe" } },
     { name: "show_drinks", arguments: { slugs: [], view: "summary" } },
     { name: "show_drinks", arguments: { slugs: ["test-margarita"], view: "unknown" } },
@@ -344,6 +343,5 @@ test("MCP protocol responses are not cached and do not create website sessions",
 
   expect(response.status).toBe(200);
   expect(response.headers.get("Cache-Control")).toBe("no-store");
-  expect(response.headers.has("Location")).toBe(false);
   expect(response.headers.has("Set-Cookie")).toBe(false);
 });

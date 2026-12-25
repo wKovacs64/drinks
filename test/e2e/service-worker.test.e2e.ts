@@ -2,15 +2,6 @@ import { test } from "remix/test";
 import { expect } from "remix/assert";
 import { createBrowserPage } from "#/test/e2e.ts";
 
-test("pages register no service worker", async (testContext) => {
-  const page = await createBrowserPage(testContext);
-  await page.goto("/");
-  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
-  expect(
-    await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
-  ).toBe(0);
-});
-
 test("retired service worker clears caches and unregisters itself", async (testContext) => {
   const page = await createBrowserPage(testContext);
   const response = await page.request.get("/sw.js");

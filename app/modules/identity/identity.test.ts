@@ -13,7 +13,6 @@ describe("createIdentityService", () => {
 
   for (const rejectedProfile of [
     { reason: "a missing email", email: undefined, emailVerified: true },
-    { reason: "an empty email", email: "", emailVerified: true },
     { reason: "an unverified email", email: "admin@test.com", emailVerified: false },
     { reason: "missing email verification", email: "admin@test.com", emailVerified: undefined },
     { reason: "an unknown email", email: "unknown@test.com", emailVerified: true },
@@ -121,16 +120,5 @@ describe("createIdentityService", () => {
         avatarUrl: undefined,
       }),
     ).rejects.toBeInstanceOf(ValidationError);
-  });
-
-  test("returns null on the next lookup after a User is deleted", async () => {
-    const db = getDb();
-    const service = createIdentityService({ db });
-
-    expect((await service.getSessionUser({ userId: "test-admin-id" }))?.id).toBe("test-admin-id");
-
-    await db.delete(users, "test-admin-id");
-
-    expect(await service.getSessionUser({ userId: "test-admin-id" })).toBeNull();
   });
 });

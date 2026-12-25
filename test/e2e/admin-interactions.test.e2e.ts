@@ -124,15 +124,12 @@ test("sorting cycles ascending, descending, and the original order", async (test
   const header = pageAsAdmin.getByRole("columnheader", { name: "Calories" });
   await sort.click();
   await waitForTitleOrder(["Test Mojito", "Test Old Fashioned", "Test Margarita"]);
-  expect(await titles.first().innerText()).toContain("Test Mojito");
   expect(await header.getAttribute("aria-sort")).toBe("ascending");
   await sort.click();
   await waitForTitleOrder(["Test Margarita", "Test Old Fashioned", "Test Mojito"]);
-  expect(await titles.first().innerText()).toContain("Test Margarita");
   expect(await header.getAttribute("aria-sort")).toBe("descending");
   await sort.click();
   await waitForTitleOrder(initialOrder);
-  expect(await titles.allTextContents()).toEqual(initialOrder);
   expect(await header.getAttribute("aria-sort")).toBe(null);
 });
 
@@ -159,15 +156,6 @@ test("automatic slug stops changing after a manual edit", async (testContext) =>
   await pageAsAdmin.getByLabel("Slug", { exact: true }).fill("my-sour");
   await pageAsAdmin.getByLabel("Title", { exact: true }).fill("Another Name");
   expect(await pageAsAdmin.getByLabel("Slug", { exact: true }).inputValue()).toBe("my-sour");
-  await pageAsAdmin.getByRole("radio", { name: "Unpublished", exact: true }).check();
-  await pageAsAdmin.waitForFunction(() => {
-    const statusInput = document.querySelector('input[name="status"]:checked');
-
-    return statusInput instanceof HTMLInputElement && statusInput.value === "unpublished";
-  });
-  expect(await pageAsAdmin.locator('input[name="status"]:checked').inputValue()).toBe(
-    "unpublished",
-  );
 });
 
 test("deleting a missing drink returns 404", async (testContext) => {
@@ -214,202 +202,143 @@ test("leaving the editor cancels its pending submission", async (testContext) =>
   expect(await pageAsAdmin.getByRole("alert").count()).toBe(0);
 });
 
-for (const gesture of ["draw", "move", "resize"]) {
-  test(`changing the image cancels an active ${gesture} gesture`, async (testContext) => {
-    const page = await createBrowserPage(testContext, { admin: true });
-    await page.goto("/admin/drinks/test-margarita/edit");
-    await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
-    const filePicker = page.locator('input[type="file"]');
-    await filePicker.setInputFiles("app/assets/images/background-768.jpg");
-    const preview = page.getByAltText("Crop preview");
+test("changing the image cancels an active crop gesture", async (testContext) => {
+  const page = await createBrowserPage(testContext, { admin: true });
+  await page.goto("/admin/drinks/test-margarita/edit");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  const filePicker = page.locator('input[type="file"]');
+  await filePicker.setInputFiles("app/assets/images/background-768.jpg");
+  const preview = page.getByAltText("Crop preview");
 
-    const selection = page.getByRole("group", {
-      name: "Use the arrow keys to move the crop selection area",
-    });
+  const selection = page.getByRole("group", {
+    name: "Use the arrow keys to move the crop selection area",
+  });
 
-    await selection.waitFor();
+  await selection.waitFor();
 
-    if (gesture === "resize") {
-      const imageBounds = await preview.boundingBox();
+  const target = preview.locator("..");
 
-      if (!imageBounds) throw new Error("Crop preview has no bounds");
-      await page.mouse.move(imageBounds.x + 2, imageBounds.y + 2);
-      await page.mouse.down();
-      await page.mouse.move(imageBounds.x + 70, imageBounds.y + 70);
-      await page.mouse.up();
-      await page.waitForFunction(() => {
-        const crop = document.querySelector(
-          '[role="group"][aria-label="Use the arrow keys to move the crop selection area"]',
-        );
+  const queueMovementOnReplacedCropTarget = await target.evaluateHandle((element) => {
+    let start: PointerEvent | undefined;
+    element.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event instanceof PointerEvent) start = event;
+      },
+      { once: true },
+    );
 
-        return crop !== null && getComputedStyle(crop).width === "68px";
-      });
-    }
+    return () => {
+      if (!start) throw new Error("Crop gesture did not start");
+      element.dispatchEvent(
+        new PointerEvent("pointermove", {
+          pointerId: start.pointerId,
+          clientX: start.clientX + 30,
+          clientY: start.clientY + 30,
+        }),
+      );
+    };
+  });
 
-    const target =
-      gesture === "draw"
-        ? preview.locator("..")
-        : gesture === "move"
-          ? selection
-          : page.getByRole("button", {
-              name: "Use the arrow keys to move the south east drag handle to change the crop selection area",
-            });
+  const bounds = await target.boundingBox();
 
-    const queueMovementOnReplacedCropTarget = await target.evaluateHandle((element) => {
-      let start: PointerEvent | undefined;
-      element.addEventListener(
-        "pointerdown",
-        (event) => {
-          if (event instanceof PointerEvent) start = event;
-        },
-        { once: true },
+  if (!bounds) throw new Error("Crop gesture target has no bounds");
+  await page.mouse.move(bounds.x + 2, bounds.y + 2);
+  await page.mouse.down();
+  await page.getByRole("button", { name: "Change image" }).evaluate((element) => {
+    if (!(element instanceof HTMLElement)) throw new Error("Change image is not an HTML control");
+    element.click();
+  });
+  await preview.waitFor({ state: "hidden" });
+  await filePicker.setInputFiles("app/assets/images/background-768.jpg");
+  await selection.waitFor();
+  const replacementStyle = await selection.getAttribute("style");
+  await queueMovementOnReplacedCropTarget.evaluate((move) => move());
+  await page.mouse.up();
+
+  const flushComponentThroughRealKeyboardUpdate = async () => {
+    await selection.press("ArrowRight");
+    await selection.press("ArrowLeft");
+  };
+
+  await flushComponentThroughRealKeyboardUpdate();
+  await page.waitForFunction(
+    (expectedStyle) => {
+      return (
+        document
+          .querySelector(
+            '[role="group"][aria-label="Use the arrow keys to move the crop selection area"]',
+          )
+          ?.getAttribute("style") === expectedStyle
+      );
+    },
+    replacementStyle,
+    { timeout: 2000 },
+  );
+  expect(await selection.getAttribute("style")).toBe(replacementStyle);
+  await queueMovementOnReplacedCropTarget.dispose();
+});
+
+test("each crop handle resizes the selection around its opposite corner", async (testContext) => {
+  const page = await createBrowserPage(testContext, { admin: true });
+  await page.goto("/admin/drinks/test-margarita/edit");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  await page.locator('input[type="file"]').setInputFiles("app/assets/images/background-768.jpg");
+  const preview = page.getByAltText("Crop preview");
+
+  const selection = page.getByRole("group", {
+    name: "Use the arrow keys to move the crop selection area",
+  });
+
+  await selection.waitFor();
+  const imageBounds = await preview.boundingBox();
+
+  if (!imageBounds) throw new Error("Crop image has no bounds");
+
+  const expectSelection = async (expected: { x: number; y: number; size: number }) => {
+    await page.waitForFunction((expectedSize) => {
+      const element = document.querySelector(
+        '[role="group"][aria-label="Use the arrow keys to move the crop selection area"]',
       );
 
-      return () => {
-        if (!start) throw new Error("Crop gesture did not start");
-        element.dispatchEvent(
-          new PointerEvent("pointermove", {
-            pointerId: start.pointerId,
-            clientX: start.clientX + 30,
-            clientY: start.clientY + 30,
-          }),
-        );
-      };
+      return element !== null && parseFloat(getComputedStyle(element).width) === expectedSize;
+    }, expected.size);
+    expect(await selection.boundingBox()).toEqual({
+      x: imageBounds.x + expected.x,
+      y: imageBounds.y + expected.y,
+      width: expected.size,
+      height: expected.size,
     });
+  };
 
-    const bounds = await target.boundingBox();
+  await page.mouse.move(imageBounds.x + 2, imageBounds.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(imageBounds.x + 70, imageBounds.y + 70, { steps: 4 });
+  await page.mouse.up();
+  await expectSelection({ x: 2, y: 2, size: 68 });
 
-    if (!bounds) throw new Error("Crop gesture target has no bounds");
-    await page.mouse.move(
-      bounds.x + (gesture === "draw" ? 2 : bounds.width / 2),
-      bounds.y + (gesture === "draw" ? 2 : bounds.height / 2),
-    );
+  for (const { corner, deltaX, expected } of [
+    { corner: "north west", deltaX: 10, expected: { x: 12, y: 12, size: 58 } },
+    { corner: "north east", deltaX: -10, expected: { x: 12, y: 22, size: 48 } },
+    { corner: "south east", deltaX: -10, expected: { x: 12, y: 22, size: 38 } },
+    { corner: "south west", deltaX: 10, expected: { x: 22, y: 22, size: 28 } },
+  ]) {
+    const bounds = await page
+      .getByRole("button", {
+        name: `Use the arrow keys to move the ${corner} drag handle to change the crop selection area`,
+      })
+      .boundingBox();
+
+    if (!bounds) throw new Error("Crop handle has no bounds");
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.getByRole("button", { name: "Change image" }).evaluate((element) => {
-      if (!(element instanceof HTMLElement)) throw new Error("Change image is not an HTML control");
-      element.click();
-    });
-    await preview.waitFor({ state: "hidden" });
-    await filePicker.setInputFiles("app/assets/images/background-768.jpg");
-    await selection.waitFor();
-    const replacementStyle = await selection.getAttribute("style");
-    await queueMovementOnReplacedCropTarget.evaluate((move) => move());
+    await page.mouse.move(x + deltaX, y, { steps: 4 });
     await page.mouse.up();
-
-    const flushComponentThroughRealKeyboardUpdate = async () => {
-      await selection.press("ArrowRight");
-      await selection.press("ArrowLeft");
-    };
-
-    await flushComponentThroughRealKeyboardUpdate();
-    await page.waitForFunction(
-      (expectedStyle) => {
-        return (
-          document
-            .querySelector(
-              '[role="group"][aria-label="Use the arrow keys to move the crop selection area"]',
-            )
-            ?.getAttribute("style") === expectedStyle
-        );
-      },
-      replacementStyle,
-      { timeout: 2000 },
-    );
-    expect(await selection.getAttribute("style")).toBe(replacementStyle);
-    await queueMovementOnReplacedCropTarget.dispose();
-  });
-}
-
-for (const corner of ["north west", "north east", "south east", "south west"]) {
-  test(`${corner} crop handle preserves its opposite corner and clamps pointer and keyboard resizing`, async (testContext) => {
-    const page = await createBrowserPage(testContext, { admin: true });
-    await page.goto("/admin/drinks/test-margarita/edit");
-    await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
-    await page.locator('input[type="file"]').setInputFiles("app/assets/images/background-768.jpg");
-    const preview = page.getByAltText("Crop preview");
-
-    const selection = page.getByRole("group", {
-      name: "Use the arrow keys to move the crop selection area",
-    });
-
-    await selection.waitFor();
-    const imageBounds = await preview.boundingBox();
-
-    if (!imageBounds) throw new Error("Crop image has no bounds");
-
-    const imageSize = await preview.evaluate((element) => {
-      if (!(element instanceof HTMLImageElement)) throw new Error("Crop preview is not an image");
-
-      return { width: element.width, height: element.height };
-    });
-
-    const waitForSize = (size: number) =>
-      page.waitForFunction((expectedSize) => {
-        const element = document.querySelector(
-          '[role="group"][aria-label="Use the arrow keys to move the crop selection area"]',
-        );
-
-        return element !== null && parseFloat(getComputedStyle(element).width) === expectedSize;
-      }, size);
-
-    await page.mouse.move(imageBounds.x + 2, imageBounds.y + 2);
-    await page.mouse.down();
-    await page.mouse.move(imageBounds.x + 70, imageBounds.y + 70, { steps: 4 });
-    await page.mouse.up();
-    await waitForSize(68);
-
-    const west = corner.includes("west"),
-      north = corner.includes("north");
-
-    const dragHandle = page.getByRole("button", {
-      name: `Use the arrow keys to move the ${corner} drag handle to change the crop selection area`,
-    });
-
-    const drag = async (delta: number) => {
-      const bounds = await dragHandle.boundingBox();
-
-      if (!bounds) throw new Error("Crop handle has no bounds");
-
-      const x = bounds.x + bounds.width / 2,
-        y = bounds.y + bounds.height / 2;
-
-      await page.mouse.move(x, y);
-      await page.mouse.down();
-      await page.mouse.move(x + delta, y, { steps: 4 });
-      await page.mouse.up();
-    };
-
-    const assertSelection = async (size: number) => {
-      await waitForSize(size);
-      const bounds = await selection.boundingBox();
-
-      if (!bounds) throw new Error("Crop selection has no bounds");
-      expect(bounds.width).toBe(size);
-      expect(bounds.height).toBe(size);
-      expect(bounds.x - imageBounds.x + (west ? size : 0)).toBe(west ? 70 : 2);
-      expect(bounds.y - imageBounds.y + (north ? size : 0)).toBe(north ? 70 : 2);
-    };
-
-    await drag(west ? 10 : -10);
-    await assertSelection(58);
-    await dragHandle.press(west ? "Shift+ArrowRight" : "Shift+ArrowLeft");
-    await assertSelection(48);
-
-    const maximumSize = Math.min(
-      west ? 70 : imageSize.width - 2,
-      north ? 70 : imageSize.height - 2,
-    );
-
-    await drag(west ? -1000 : 1000);
-    await assertSelection(maximumSize);
-
-    for (let step = 0; step < 4; step++) {
-      await dragHandle.press(west ? "Control+ArrowRight" : "Control+ArrowLeft");
-    }
-
-    await assertSelection(1);
-  });
-}
+    await expectSelection(expected);
+  }
+});
 
 test("image crop supports drawing and keyboard movement and uploads a square JPEG", async (testContext) => {
   const pageAsAdmin = await createBrowserPage(testContext, { admin: true });

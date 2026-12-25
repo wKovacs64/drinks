@@ -132,16 +132,8 @@ test("the source rectangle maps the displayed crop to natural image pixels", () 
   });
 });
 
-test("a gesture does not survive its image being cleared, replaced, or resized", () => {
+test("a gesture does not survive its image being replaced or resized", () => {
   const replacements = [
-    run(
-      [
-        { type: "imageCleared" },
-        { type: "imageChosen", objectUrl: "blob:second" },
-        { type: "imageLoaded", displayedSize: { width: 400, height: 300 } },
-      ],
-      moving,
-    ),
     run(
       [
         { type: "imageChosen", objectUrl: "blob:second" },

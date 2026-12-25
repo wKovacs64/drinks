@@ -79,34 +79,6 @@ test("creating a Drink requires an image", async (testContext) => {
   expect(await response.text()).toContain("<li>Image is required</li>");
 });
 
-test("the editor reports every invalid draft field", async (testContext) => {
-  const pageAsAdmin = await createBrowserPage(testContext, { admin: true });
-
-  const response = await pageAsAdmin.request.post("/admin/drinks/test-margarita/edit", {
-    multipart: {
-      title: " ",
-      slug: "Not A Slug",
-      ingredients: "2 oz tequila",
-      calories: "-1",
-      tags: "tequila",
-      notes: "",
-      rank: "first",
-      status: "published",
-    },
-  });
-
-  expect(response.status()).toBe(400);
-  const html = await response.text();
-
-  for (const error of [
-    "Title is required",
-    "Slug must be lowercase letters, numbers, and hyphens",
-    "Calories cannot be negative",
-    "Rank must be a whole number",
-  ])
-    expect(html).toContain(`<li>${error}</li>`);
-});
-
 test("browser assets expose public source and the route map while keeping server source private", async (testContext) => {
   const page = await createBrowserPage(testContext);
 

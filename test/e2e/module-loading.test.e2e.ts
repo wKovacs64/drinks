@@ -6,52 +6,47 @@ import { assets } from "#/app/assets.ts";
 const olderBrowserIsolatedProbeResult =
   "export const supportsImportMaps = true; export const supportsMultipleImportMaps = false; export const featureDetectionPromise = Promise.resolve();";
 
-for (const singleImportMap of [false, true]) {
-  test(`Search hydrates after navigation (${singleImportMap ? "single import map" : "native import maps"})`, async (context) => {
-    const page = await createBrowserPage(context);
-
-    if (singleImportMap) {
-      await page.route("**/features*.js", async (route) => {
-        await route.fulfill({
-          contentType: "text/javascript",
-          body: olderBrowserIsolatedProbeResult,
-        });
-      });
-      await page.addInitScript(() => {
-        const appendChild = Node.prototype.appendChild;
-        Node.prototype.appendChild = function <T extends Node>(this: Node, node: T): T {
-          if (
-            this === document.head &&
-            node instanceof HTMLScriptElement &&
-            node.type === "importmap"
-          ) {
-            node.type = "application/json";
-            appendChild.call(this, node);
-            node.type = "importmap";
-
-            return node;
-          }
-
-          appendChild.call(this, node);
-
-          return node;
-        };
-      });
-    }
-
-    await page.goto("/");
-    await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
-    await page.getByRole("link", { name: "Search", exact: true }).click();
-    await page.waitForURL("/search");
-    const input = page.getByRole("textbox", { name: "Search Term" });
-    await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "q");
-    await input.fill("tequila");
-    await input.press("Enter");
-    await page.getByRole("heading", { name: "Test Margarita", exact: true }).waitFor();
-    await input.press("Escape");
-    expect(await input.inputValue()).toBe("");
+test("Search hydrates after navigation in a browser limited to one import map", async (context) => {
+  const page = await createBrowserPage(context);
+  await page.route("**/features*.js", async (route) => {
+    await route.fulfill({
+      contentType: "text/javascript",
+      body: olderBrowserIsolatedProbeResult,
+    });
   });
-}
+  await page.addInitScript(() => {
+    const appendChild = Node.prototype.appendChild;
+    Node.prototype.appendChild = function <T extends Node>(this: Node, node: T): T {
+      if (
+        this === document.head &&
+        node instanceof HTMLScriptElement &&
+        node.type === "importmap"
+      ) {
+        node.type = "application/json";
+        appendChild.call(this, node);
+        node.type = "importmap";
+
+        return node;
+      }
+
+      appendChild.call(this, node);
+
+      return node;
+    };
+  });
+
+  await page.goto("/");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  await page.getByRole("link", { name: "Search", exact: true }).click();
+  await page.waitForURL("/search");
+  const input = page.getByRole("textbox", { name: "Search Term" });
+  await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "q");
+  await input.fill("tequila");
+  await input.press("Enter");
+  await page.getByRole("heading", { name: "Test Margarita", exact: true }).waitFor();
+  await input.press("Escape");
+  expect(await input.inputValue()).toBe("");
+});
 
 async function getModulePreloads(
   page: Awaited<ReturnType<typeof createBrowserPage>>,

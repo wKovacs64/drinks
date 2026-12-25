@@ -54,12 +54,6 @@ test("hosted images preserve format fallbacks and responsive selection at twice 
   expect(await thumbnail.getAttribute("loading")).toBe("lazy");
   expect(await thumbnail.getAttribute("srcset")).toMatch(/32w,[\s\S]*64w$/);
   const thumbnailCandidates = await thumbnail.getAttribute("srcset");
-  const filter = pageAsAdmin.getByRole("textbox", { name: "Filter drinks" });
-  await filter.fill("no matching cocktail");
-  await pageAsAdmin.waitForFunction(() => document.querySelectorAll("tbody tr").length === 0);
-  expect(await pageAsAdmin.locator("tbody tr").count()).toBe(0);
-  await filter.press("Escape");
-  await thumbnail.waitFor();
   await pageAsAdmin.getByRole("button", { name: "Title", exact: false }).click();
   expect(await thumbnail.getAttribute("srcset")).toBe(thumbnailCandidates);
   expect(

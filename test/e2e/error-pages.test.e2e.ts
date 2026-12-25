@@ -84,6 +84,24 @@ test("an admin route failure displays the asset-independent server error documen
   expectLoggedError(DataTableDatabaseError);
 });
 
+test("a failed search displays its exception document at the searched URL", async (testContext) => {
+  const page = await createBrowserPage(testContext);
+  const expectLoggedError = captureRouteErrors(testContext);
+  await page.goto("/search");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  await getDb().exec(
+    rawSql("UPDATE drinks SET ingredients = 'invalid-json' WHERE slug = 'test-margarita'"),
+  );
+  const input = page.getByRole("textbox", { name: "Search Term" });
+  await input.fill("tequila");
+  await input.press("Enter");
+  await page.getByRole("heading", { name: "Unhandled Exception" }).waitFor();
+  const url = new URL(page.url());
+  expect(url.pathname + url.search).toBe("/search?q=tequila");
+  expect(await page.locator("header").count()).toBe(0);
+  expectLoggedError(ValidationError);
+});
+
 const bypassBrowserCacheSoPrefetchedSuccessCannotHideFailure = (route: Route) => route.continue();
 
 test("a failed drink navigation displays its exception document instead of retaining the gallery", async (testContext) => {

@@ -648,45 +648,57 @@ describe("createAdminDrinksWriteService", () => {
     expect(purgeDrinkCache).not.toHaveBeenCalled();
   });
 
-  test("retains the referenced image and compensates the upload when update persistence fails", async () => {
-    const originalEditor = await getExistingDrinkEditor("test-margarita");
-    const storedImages = new Set(["seed-fileId-1"]);
+  for (const cleanupFails of [false, true]) {
+    test(`retains the referenced image and compensates the upload when update persistence fails${cleanupFails ? " even if compensation fails" : ""}`, async (testContext) => {
+      const logError = testContext.mock.method(console, "error", () => undefined);
+      const cleanupError = new Error("compensation unavailable");
+      const originalEditor = await getExistingDrinkEditor("test-margarita");
+      const storedImages = new Set(["seed-fileId-1"]);
 
-    const deleteImage = mock.fn<DrinksWriteEffects["deleteImage"]>(async (fileId) => {
-      storedImages.delete(fileId);
-    });
+      const deleteImage = mock.fn<DrinksWriteEffects["deleteImage"]>(async (fileId) => {
+        if (cleanupFails) throw cleanupError;
+        storedImages.delete(fileId);
+      });
 
-    const purgeDrinkCache = mock.fn<DrinksWriteEffects["purgeDrinkCache"]>();
+      const purgeDrinkCache = mock.fn<DrinksWriteEffects["purgeDrinkCache"]>();
 
-    const service = testAdminDrinksWriteService({
-      writeEffects: {
-        uploadImage: async () => {
-          storedImages.add("replacement-image");
+      const service = testAdminDrinksWriteService({
+        writeEffects: {
+          uploadImage: async () => {
+            storedImages.add("replacement-image");
 
-          return { url: "data:image/png;base64,AQ==", fileId: "replacement-image" };
+            return { url: "data:image/png;base64,AQ==", fileId: "replacement-image" };
+          },
+          deleteImage,
+          purgeDrinkCache,
         },
-        deleteImage,
-        purgeDrinkCache,
-      },
-    });
+      });
 
-    await withRejectedDrinkWrite("UPDATE", async () => {
-      await expect(
-        service.update({
-          slug: "test-margarita",
-          draft: parse(drinkDraftSchema, {
-            ...originalEditor.initialValues,
-            title: "Rejected Margarita",
+      await withRejectedDrinkWrite("UPDATE", async () => {
+        await expect(
+          service.update({
+            slug: "test-margarita",
+            draft: parse(drinkDraftSchema, {
+              ...originalEditor.initialValues,
+              title: "Rejected Margarita",
+            }),
+            imageBuffer: Buffer.from("replacement-image"),
           }),
-          imageBuffer: Buffer.from("replacement-image"),
-        }),
-      ).rejects.toBeInstanceOf(DataTableDatabaseError);
+        ).rejects.toBeInstanceOf(DataTableDatabaseError);
+      });
+      expect(await getExistingDrinkEditor("test-margarita")).toEqual(originalEditor);
+      expect([...storedImages]).toEqual(
+        cleanupFails ? ["seed-fileId-1", "replacement-image"] : ["seed-fileId-1"],
+      );
+      expect(deleteImage).toHaveBeenCalledWith("replacement-image");
+      expect(purgeDrinkCache).not.toHaveBeenCalled();
+      expect(logError.mock.calls.map((call): unknown[] => call.arguments)).toEqual(
+        cleanupFails
+          ? [["Failed to clean up uploaded image after persistence failure:", cleanupError]]
+          : [],
+      );
     });
-    expect(await getExistingDrinkEditor("test-margarita")).toEqual(originalEditor);
-    expect([...storedImages]).toEqual(["seed-fileId-1"]);
-    expect(deleteImage).toHaveBeenCalledWith("replacement-image");
-    expect(purgeDrinkCache).not.toHaveBeenCalled();
-  });
+  }
 
   test("returns both notices, logs both causes, purges, and serves fresh search after committed delete image cleanup and purge fail", async (testContext) => {
     const logError = testContext.mock.method(console, "error", () => undefined);

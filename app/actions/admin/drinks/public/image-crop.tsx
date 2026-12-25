@@ -47,6 +47,10 @@ const cropHandles = [
   },
 ] as const satisfies readonly { handle: CropHandle; name: string; positionClasses: string }[];
 
+// Pages request at most 1280 px today; the rest is headroom for larger layouts, since resolution
+// dropped here is gone from the stored image.
+const maxStoredImageSize = 2048;
+
 const arrowKeys = new Map<string, Arrow>([
   ["ArrowLeft", "left"],
   ["ArrowRight", "right"],
@@ -133,7 +137,7 @@ export function ImageCrop(
     });
 
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = source.size;
+    canvas.width = canvas.height = Math.min(source.size, maxStoredImageSize);
     const context = canvas.getContext("2d");
 
     if (!context) return null;

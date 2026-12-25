@@ -1,6 +1,8 @@
 import { test } from "remix/test";
 import { expect } from "remix/assert";
+import { http } from "msw/http";
 import { createBrowserPage } from "#/test/e2e.ts";
+import { server as requestMocks } from "#/test/server.ts";
 
 const candidateTransformations = (srcset: string | null) =>
   [...(srcset ?? "").matchAll(/https:\S+/g)].map(
@@ -161,4 +163,57 @@ test("hosted images preserve format fallbacks and responsive selection at twice 
   expect(await pageAsAdmin.locator('head link[rel="preload"][as="font"]').count()).toBe(1);
   expect(await preload.getAttribute("imagesizes")).toBe(await image.getAttribute("sizes"));
   expect(invalidPreloadWarnings).toEqual([]);
+});
+
+test("saved crops shrink to 2048 pixels and are never enlarged", async (testContext) => {
+  const page = await createBrowserPage(testContext, { admin: true });
+  await page.route("https://ik.imagekit.io/**", (route) => route.abort());
+
+  const uploads: File[] = [];
+  requestMocks.use(
+    http.post("https://upload.imagekit.io/api/v1/files/upload", async ({ request }) => {
+      const file = (await request.clone().formData()).get("file");
+
+      if (file instanceof File) uploads.push(file);
+    }),
+  );
+
+  async function saveCropOfSquarePhoto(size: number) {
+    await page.goto("/admin/drinks/test-margarita/edit");
+    await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+
+    const photo = await page.evaluate((side) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = side;
+
+      return canvas.toDataURL("image/jpeg").split(",")[1];
+    }, size);
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "photo.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(photo, "base64"),
+    });
+    await page.getByRole("group", { name: "move the crop selection area" }).waitFor();
+    await page.getByRole("button", { name: "Update Drink" }).click();
+    await page.waitForURL("/admin/drinks");
+    const upload = uploads.pop();
+
+    if (!upload) throw new Error("The crop never reached ImageKit");
+    const jpeg = Buffer.from(await upload.arrayBuffer()).toString("base64");
+
+    return page.evaluate(async (source) => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+
+      return { width: image.naturalWidth, height: image.naturalHeight };
+    }, `data:image/jpeg;base64,${jpeg}`);
+  }
+
+  expect(await saveCropOfSquarePhoto(3000)).toEqual({ width: 2048, height: 2048 });
+  const cropOf600PixelPhoto = await saveCropOfSquarePhoto(600);
+  expect(cropOf600PixelPhoto.width).toBeGreaterThan(0);
+  expect(cropOf600PixelPhoto.width).toBeLessThanOrEqual(600);
+  expect(cropOf600PixelPhoto.height).toBe(cropOf600PixelPhoto.width);
 });

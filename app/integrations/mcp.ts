@@ -5,18 +5,21 @@ import {
   originValidationResponse,
 } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import type { InferOutput } from "remix/data-schema";
 import type { Middleware } from "remix/router";
 import { createMatcher } from "remix/route-pattern/match";
 import { getDb } from "#/app/db/client.ts";
 import { createDrinksService, type DrinkSummaryView } from "#/app/modules/drinks/drinks.ts";
 import { routes } from "#/app/routes.ts";
-import { cardResultSchema, searchResultSchema } from "#/app/integrations/mcp/public/recipe.ts";
+import type { cardResultSchema } from "#/app/integrations/mcp/public/recipe.ts";
 import {
   registerAppResource,
   registerAppTool,
   RESOURCE_MIME_TYPE,
 } from "@modelcontextprotocol/ext-apps/server";
 import { cardHtml, cardUri } from "#/app/integrations/mcp/card-resource.ts";
+
+export const searchResultSchema = z.object({ drinks: z.array(z.object({ slug: z.string() })) });
 
 const annotations = {
   readOnlyHint: true,
@@ -117,15 +120,15 @@ export const mcpHandler = createMcpHandler(({ requestInfo }) => {
         slugs.map((slug) => drinks.getDrinkBySlug({ slug, viewerRole: "user" })),
       );
 
-      const recipes: z.infer<typeof cardResultSchema>["drinks"] = [];
+      const recipes: InferOutput<typeof cardResultSchema>["drinks"] = [];
 
       for (const result of results) {
         if (!result)
           return { isError: true, content: [{ type: "text", text: "Drink not found." }] };
-        const recipe: (typeof recipes)[number] = toSummary(result.drink);
-
-        if (view === "recipe") recipe.notes = result.drink.notesHtml;
-        recipes.push(recipe);
+        recipes.push({
+          ...toSummary(result.drink),
+          notes: view === "recipe" ? result.drink.notesHtml : undefined,
+        });
       }
 
       return {

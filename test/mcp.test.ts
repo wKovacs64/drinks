@@ -3,7 +3,9 @@ import { expect } from "remix/assert";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { z } from "zod";
 import { startSeededApp } from "#/test/seeded-app.ts";
-import { cardResultSchema, searchResultSchema } from "#/app/integrations/mcp/public/recipe.ts";
+import { parse } from "remix/data-schema";
+import { searchResultSchema } from "#/app/integrations/mcp.ts";
+import { cardResultSchema } from "#/app/integrations/mcp/public/recipe.ts";
 import { getDb } from "#/app/db/client.ts";
 import { drinks } from "#/app/db/schema.ts";
 import { afterAwaitingCleanup } from "#/test/cleanup.ts";
@@ -65,8 +67,8 @@ test("public MCP clients discover read-only Drink tools and retrieve the associa
 
   if (!("text" in card)) throw new Error("Expected an HTML card");
   expect(card.text.trim().length).toBeGreaterThan(0);
-  const lengthExceededWhenEveryZodLocaleIsBundled = 500_000;
-  expect(card.text.length).toBeLessThan(lengthExceededWhenEveryZodLocaleIsBundled);
+  const lengthExceededWhenMcpSdkIsBundled = 200_000;
+  expect(card.text.length).toBeLessThan(lengthExceededWhenMcpSdkIsBundled);
 });
 
 test("recipe details reach the widget while model-visible results contain only Drink slugs", async (testContext) => {
@@ -119,7 +121,7 @@ test("displaying multiple summaries preserves selected order and omits preparati
   });
 
   expect(result.structuredContent).toEqual({ drinks: slugs.map((slug) => ({ slug })) });
-  const summaries = cardResultSchema.parse(result["_meta"]).drinks;
+  const summaries = parse(cardResultSchema, result["_meta"]).drinks;
   expect(summaries.map((drink) => drink.slug)).toEqual(slugs);
   expect(summaries.map((drink) => drink.notes)).toEqual([undefined, undefined]);
 

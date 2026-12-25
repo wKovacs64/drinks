@@ -1,6 +1,7 @@
-import { App } from "@modelcontextprotocol/ext-apps";
 import { createRoot, on, unsafeHTML } from "remix/component";
+import { parseSafe } from "remix/data-schema";
 import { DrinkSummary } from "#/app/ui/drinks/drink-summary.tsx";
+import { connectToHost } from "#/app/integrations/mcp/public/host-bridge.ts";
 import { cardResultSchema } from "#/app/integrations/mcp/public/recipe.ts";
 
 const container = document.getElementById("card");
@@ -9,14 +10,10 @@ if (!container) throw new Error("Missing Drink card container");
 
 const root = createRoot(container);
 
-const app = new App(
-  { name: "drinks.fyi", version: "1.0.0" },
-  {},
-  { strict: true, autoResize: true },
-);
+const host = connectToHost({ toolResult: renderDrinks, teardown: () => root.dispose() });
 
-app.addEventListener("toolresult", (result) => {
-  const parsed = cardResultSchema.safeParse(result["_meta"]);
+function renderDrinks(result: { isError?: boolean; _meta?: unknown }) {
+  const parsed = parseSafe(cardResultSchema, result["_meta"]);
 
   if (result.isError === true || !parsed.success) {
     root.render(null);
@@ -25,7 +22,7 @@ app.addEventListener("toolresult", (result) => {
   }
 
   root.render(
-    parsed.data.drinks.map((drink, index) => (
+    parsed.value.drinks.map((drink, index) => (
       <article
         key={drink.slug}
         className="border-burnt-orange text-maroon border-4 border-double bg-gray-100 wrap-break-word"
@@ -38,9 +35,7 @@ app.addEventListener("toolresult", (result) => {
           if (href === null) return;
           event.preventDefault();
 
-          const navigation = await app.openLink({
-            url: new URL(href, drink.sourceUrl).href,
-          });
+          const navigation = await host.openLink(new URL(href, drink.sourceUrl).href);
 
           if (navigation.isError === true) console.error("Host declined Drink link");
         })}
@@ -67,12 +62,4 @@ app.addEventListener("toolresult", (result) => {
       </article>
     )),
   );
-});
-
-app.onteardown = async () => {
-  root.dispose();
-
-  return {};
-};
-
-await app.connect();
+}

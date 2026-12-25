@@ -1,15 +1,18 @@
-import * as z from "zod";
+import { array, nullable, number, object, optional, string } from "remix/data-schema";
 
-export const recipeSchema = z.object({
-  title: z.string(),
-  slug: z.string(),
-  ingredients: z.array(z.string()),
-  calories: z.number(),
-  notes: z.string().nullable().optional().describe("Existing recipe notes/instructions, as HTML."),
-  imageUrl: z.url(),
-  sourceUrl: z.url().refine((value) => ["http:", "https:"].includes(new URL(value).protocol)),
+const url = () => string().refine((value) => URL.canParse(value), "Expected a URL");
+
+const recipeSchema = object({
+  title: string(),
+  slug: string(),
+  ingredients: array(string()),
+  calories: number(),
+  notes: optional(nullable(string())),
+  imageUrl: url(),
+  sourceUrl: url().refine(
+    (value) => /^https?:$/.test(new URL(value).protocol),
+    "Expected a web URL",
+  ),
 });
 
-export const cardResultSchema = z.object({ drinks: z.array(recipeSchema) });
-const drinkReferenceSchema = recipeSchema.pick({ slug: true });
-export const searchResultSchema = z.object({ drinks: z.array(drinkReferenceSchema) });
+export const cardResultSchema = object({ drinks: array(recipeSchema) });

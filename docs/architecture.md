@@ -62,7 +62,10 @@ returns only that Drink; other queries and website searches retain broad matchin
 See [the SDK's HTTP lifecycle](https://ts.sdk.modelcontextprotocol.io/v2/serving/http).
 
 The MCP Apps card entry lives under `app/integrations/mcp/public/`. Asset preparation bundles the
-shared Drink summary with the MCP Apps bridge; its compiled script, gallery stylesheet, and fonts
+shared Drink summary with `host-bridge.ts`, which implements the messages the card uses from the
+[MCP Apps specification](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx).
+Hosts deliver the script with every card, so it imports only types from the MCP Apps SDK, whose
+runtime also bundles Zod and the MCP client. The compiled script, gallery stylesheet, and fonts
 are embedded in the UI resource. This bundle runs independently of the website loader and native
 asset graph. The card receives full recipes in tool result `_meta` through the standard bridge; model-visible
 results contain only Drink slugs. `search_drinks` performs discovery without UI; `show_drinks` alone

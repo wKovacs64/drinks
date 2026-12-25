@@ -34,9 +34,9 @@ the opportunity for duplicate previews, but cannot enforce source exclusivity in
 See OpenAI's [server instructions](https://developers.openai.com/plugins/build/mcp-server#create-the-server)
 and [component metadata](https://developers.openai.com/plugins/reference#component-resource-_meta-fields).
 
-Run `pnpm test test/mcp.test.ts test/e2e/mcp-card.test.e2e.ts` for the public HTTP boundary and
-private recipe rendering/link navigation. Run `pnpm build:styles` and restart
-the server after card changes. Change the resource URI when making breaking UI changes, since hosts
+Run `pnpm test test/mcp.test.ts test/e2e/mcp-card.test.e2e.ts` for the public HTTP boundary,
+private recipe rendering/link navigation, and the card's messages with its host. Run
+`pnpm build:styles` and restart the server after card changes. Change the resource URI when making breaking UI changes, since hosts
 use it as a cache key. See [OpenAI's UI resource guidance](https://developers.openai.com/plugins/build/chatgpt-ui#embed-the-component-in-the-server-response).
 
 ## Validate in ChatGPT

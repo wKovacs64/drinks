@@ -9,6 +9,9 @@
 Keep commit bodies plain prose: repeating a conventional commit prefix in the body makes
 release-please create a duplicate changelog entry.
 
+A push to `main` skips checks and tests when CI already passed for the same commit, which is how
+Renovate's branch automerges land. Dispatch the workflow manually to run them anyway.
+
 A successful push to `main` without a new release deploys to the Fly dev app; a new release deploys
 to production and purges the Fastly cache.
 

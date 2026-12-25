@@ -17,7 +17,8 @@ page on it from `createBrowserPage` in `test/e2e.ts`; tests that need no browser
 
 Test files run in up to four forked workers with separate in-memory SQLite databases and MSW
 handlers. Each E2E file also gets its own browser. Tests within a file run sequentially so database
-resets remain isolated. Use
+resets remain isolated. Files start in the order `test.files` lists them in `remix.json`, so the
+slowest E2E files come first and no worker is left running one alone at the end. Use
 `pnpm test --concurrency 1` when debugging a single worker.
 
 The test server sends uncompressed responses, as production does, and builds no source maps; together

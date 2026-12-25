@@ -11,7 +11,8 @@ export const SearchForm = clientEntry(
     const initializeSearchInput = ref((element, signal) => {
       if (!(element instanceof HTMLInputElement)) return;
       searchInput = element;
-      element.focus();
+      // Scrolling to the input would override the position the browser restores on Back or reload.
+      element.focus({ preventScroll: true });
       window.addEventListener(
         "keydown",
         (event) => {

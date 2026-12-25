@@ -128,6 +128,25 @@ test("search preserves results through repeated queries, empty results, and hist
   expect(await input.inputValue()).toBe("mint");
 });
 
+test("Back from a Drink returns to the same place in the search results", async (testContext) => {
+  const page = await createBrowserPage(testContext);
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto("/search?q=test");
+  await page.waitForFunction(() => document.documentElement.dataset.remixReady === "true");
+  const lastResult = page.getByRole("link", { name: "Test Old Fashioned", exact: true });
+  await lastResult.scrollIntoViewIfNeeded();
+  const scrollPosition = await page.evaluate(() => window.scrollY);
+  expect(scrollPosition).toBeGreaterThan(0);
+
+  await lastResult.click();
+  await page.getByText("2 oz bourbon", { exact: true }).waitFor();
+  await page.goBack();
+  await page.getByRole("textbox", { name: "Search Term" }).waitFor();
+  await page.waitForFunction(() => window.navigation.transition === null);
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollPosition);
+});
+
 test("visible Drink links prefetch and retain navigation", async (testContext) => {
   const page = await createBrowserPage(testContext);
   await page.setViewportSize({ width: 390, height: 340 });

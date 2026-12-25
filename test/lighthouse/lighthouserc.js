@@ -42,14 +42,14 @@ export default {
           matchingUrlPattern: "/search",
           assertions: {
             ...sharedAssertions,
-            "resource-summary:script:size": scriptBudget(220 * 1024),
+            "resource-summary:script:size": scriptBudget(101 * 1024),
           },
         },
         {
           matchingUrlPattern: "^(?!.*/search).*$",
           assertions: {
             ...sharedAssertions,
-            "resource-summary:script:size": scriptBudget(180 * 1024),
+            "resource-summary:script:size": scriptBudget(75 * 1024),
           },
         },
       ],

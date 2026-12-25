@@ -23,17 +23,8 @@ jobs:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
+      - name: 📥 Install pnpm, Node, and deps
+        uses: pnpm/setup@v3
 
       - name: 💅 Format check
         run: pnpm run format:check
@@ -58,17 +49,8 @@ jobs:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
+      - name: 📥 Install pnpm, Node, and deps
+        uses: pnpm/setup@v3
 
       - name: 📥 Install Chromium
         run: pnpm exec playwright install chromium --only-shell
@@ -85,17 +67,8 @@ jobs:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
 
-      - name: 📦 Install pnpm
-        uses: pnpm/action-setup@v6
-
-      - name: ⎔ Setup node
-        uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: ".nvmrc"
-
-      - name: 📥 Install deps
-        run: pnpm install
+      - name: 📥 Install pnpm, Node, and deps
+        uses: pnpm/setup@v3
 
       - name: 📥 Install Chromium
         run: pnpm exec playwright install chromium --no-shell

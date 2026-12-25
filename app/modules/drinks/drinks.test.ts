@@ -330,6 +330,35 @@ describe("createDrinksService", () => {
     ]);
   });
 
+  test("canonicalizes Tags the same way on every read of a gallery with thousands of them", async () => {
+    const db = getDb();
+    const manyTags = Array.from({ length: 2500 }, (_, index) => `Bulk Tag ${index}`);
+    await db.updateMany(
+      drinks,
+      { tags: ["Crème Brûlée", "🍸", "Tiki 🍹", "TIKI", ...manyTags, "creme brulee"] },
+      { where: { slug: "test-margarita" } },
+    );
+    const service = createDrinksService({ db });
+
+    const expectedTags = [
+      { displayName: "creme brulee", slug: "creme-brulee" },
+      { displayName: "tiki", slug: "tiki" },
+      ...manyTags.map((_, index) => ({
+        displayName: `bulk tag ${index}`,
+        slug: `bulk-tag-${index}`,
+      })),
+    ];
+
+    for (let read = 0; read < 2; read++) {
+      const viewedDrink = await service.getDrinkBySlug({
+        slug: "test-margarita",
+        viewerRole: "user",
+      });
+
+      expect(viewedDrink?.drink.tags).toEqual(expectedTags);
+    }
+  });
+
   test("search returns only Published drinks and no results for blank or unmatched queries", async () => {
     const db = getDb();
     await db.updateMany(

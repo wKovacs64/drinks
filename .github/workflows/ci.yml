@@ -15,10 +15,27 @@ permissions:
   actions: write
 
 jobs:
+  verified:
+    name: ♻️ Find passing run
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    outputs:
+      passed: ${{ steps.lookup.outputs.passed }}
+    steps:
+      - name: 🔍 Look up this commit
+        id: lookup
+        run: echo "passed=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq 'length > 0')" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
   checks:
     name: 🔎 Checks
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    needs: [verified]
+    if: ${{ !cancelled() && needs.verified.outputs.passed != 'true' }}
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
@@ -45,6 +62,8 @@ jobs:
     name: 🩺 Remix tests
     runs-on: ubuntu-latest
     timeout-minutes: 4
+    needs: [verified]
+    if: ${{ !cancelled() && needs.verified.outputs.passed != 'true' }}
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
@@ -88,8 +107,10 @@ jobs:
     name: 🆕 Release
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [checks, test]
-    if: ${{ github.ref == 'refs/heads/main' }}
+    needs: [verified, checks, test]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.verified.outputs.passed == 'true' ||
+      (needs.checks.result == 'success' && needs.test.result == 'success')) }}
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
     permissions:
@@ -106,7 +127,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [release]
-    if: github.ref == 'refs/heads/main' && needs.release.outputs.release_created != 'true'
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.release_created != 'true' }}
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7
@@ -131,7 +152,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     needs: [release]
-    if: ${{ needs.release.outputs.release_created == 'true' }}
+    if: ${{ !cancelled() && needs.release.outputs.release_created == 'true' }}
     steps:
       - name: ⬇️ Checkout repo
         uses: actions/checkout@v7

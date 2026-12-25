@@ -16,7 +16,7 @@ export const hmrClientHref = isHmr ? `${assetConfig.basePath}/__remix_hmr/client
 
 export const assets = createAssetServer({
   ...assetConfig,
-  sourceMaps: "external",
+  sourceMaps: process.env.NODE_ENV === "test" ? undefined : "external",
   watch: isDevelopment,
   minify: !isDevelopment,
   fingerprint: process.env.NODE_ENV === "production",

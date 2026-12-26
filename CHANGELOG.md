@@ -1,5 +1,28 @@
 # Changelog
 
+## [5.3.2](https://github.com/wKovacs64/drinks/compare/v5.3.1...v5.3.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **admin:** report server errors while saving or deleting a Drink ([#520](https://github.com/wKovacs64/drinks/issues/520)) ([2019cb7](https://github.com/wKovacs64/drinks/commit/2019cb749ee3acbd930085f4027318b5019973d1))
+* limit purge and image deletion to 5 seconds ([#514](https://github.com/wKovacs64/drinks/issues/514)) ([dfa3794](https://github.com/wKovacs64/drinks/commit/dfa37948b9f822319f5f2f5deec90f78da214915))
+* **search:** keep the scroll position when returning to results ([#522](https://github.com/wKovacs64/drinks/issues/522)) ([58d8d7e](https://github.com/wKovacs64/drinks/commit/58d8d7e059136dbce236e837ea51fd8d16e316bb))
+
+
+### Performance Improvements
+
+* **admin:** cap saved crops at 2048 px ([#513](https://github.com/wKovacs64/drinks/issues/513)) ([d971dae](https://github.com/wKovacs64/drinks/commit/d971dae24247312be3224482365f0cb0e7f33b89))
+* bound the Drinks looked up per show_drinks request ([#505](https://github.com/wKovacs64/drinks/issues/505)) ([93aff18](https://github.com/wKovacs64/drinks/commit/93aff18624313a9546f53641e1d58edfbc428a27))
+* compress at the origin and vary on Accept-Encoding ([#510](https://github.com/wKovacs64/drinks/issues/510)) ([be9fe4b](https://github.com/wKovacs64/drinks/commit/be9fe4bfa3c3f4812a1113105a8133a0ca33068f))
+* keep blur placeholders cached for the process lifetime ([#502](https://github.com/wKovacs64/drinks/issues/502)) ([a131cec](https://github.com/wKovacs64/drinks/commit/a131ceca8ee926ac4d4a21467f51b9887fe04db8))
+* limit placeholder fetches to three seconds ([#515](https://github.com/wKovacs64/drinks/issues/515)) ([c4e6989](https://github.com/wKovacs64/drinks/commit/c4e6989bdc47ee7abf8069febf3830aa8253a779))
+* load only what MCP tools return ([#518](https://github.com/wKovacs64/drinks/issues/518)) ([ea60a86](https://github.com/wKovacs64/drinks/commit/ea60a86b3175f56a44d05b03cbdeb6ce4c12c9d2))
+* request AVIF drink photos at quality 60 ([#511](https://github.com/wKovacs64/drinks/issues/511)) ([d75f8e9](https://github.com/wKovacs64/drinks/commit/d75f8e9a439d1e6661f7f2941e7efbf24383dacb))
+* run old-image cleanup and cache purge concurrently ([#503](https://github.com/wKovacs64/drinks/issues/503)) ([3d1c484](https://github.com/wKovacs64/drinks/commit/3d1c4849427eeffbfe6ebcae06b2830c18af37b5))
+* stop emitting blur data on picture sources ([#506](https://github.com/wKovacs64/drinks/issues/506)) ([42dbccd](https://github.com/wKovacs64/drinks/commit/42dbccd9b4ade18f07db21aa57b7cc062ced1057))
+* tree-shake Zod out of the MCP card script ([#507](https://github.com/wKovacs64/drinks/issues/507)) ([c352ae6](https://github.com/wKovacs64/drinks/commit/c352ae646962e261d30979caf560cbb9d6d82797))
+
 ## [5.3.1](https://github.com/wKovacs64/drinks/compare/v5.3.0...v5.3.1) (2026-11-21)
 
 

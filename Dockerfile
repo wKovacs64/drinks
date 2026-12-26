@@ -5,7 +5,7 @@ ENV NODE_ENV="production"
 WORKDIR /app
 
 FROM base AS build-tools
-RUN npm install -g pnpm@12.30.1
+RUN npm install -g pnpm@12.31.0
 
 FROM build-tools AS dev-deps
 

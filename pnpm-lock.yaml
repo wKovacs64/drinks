@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@fontsource/source-sans-3':
-        specifier: 5.3.2
-        version: 5.3.2
+        specifier: 6.0.0
+        version: 6.0.0
       '@imagekit/nodejs':
         specifier: 7.15.0
         version: 7.15.0
@@ -630,8 +630,8 @@ packages:
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  '@fontsource/source-sans-3@5.3.2':
-    resolution: {integrity: sha512-outzgu8IAX3zQ/YI5IxjDQ1Ibg7ksY/2lsqF2IoLWcy7awDHm6SuPVJCoqpLak8RIQbWvzqJqcx0b9tY8PSQKg==}
+  '@fontsource/source-sans-3@6.0.0':
+    resolution: {integrity: sha512-llwph3b4NVBcESBJbc1EDJ5VRADM+cETl0R5x6nz1/Sj4vof75JwvlQ2sVe9HZCBlwXaFO3/ZyWv1L8c6YuUKA==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -3869,7 +3869,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@fontsource/source-sans-3@5.3.2': {}
+  '@fontsource/source-sans-3@6.0.0': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

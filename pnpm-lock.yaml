@@ -241,8 +241,8 @@ importers:
         specifier: 2.16.2
         version: 2.16.2
       '@wkovacs64/add-icon':
-        specifier: 1.2.2
-        version: 1.2.2
+        specifier: 2.0.0
+        version: 2.0.0
       '@wkovacs64/oxlint-config':
         specifier: 0.5.1
         version: 0.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))
@@ -2126,9 +2126,9 @@ packages:
   '@unpic/core@1.0.3':
     resolution: {integrity: sha512-aum9YNVUGso7MjGLD0Rp/08kywCGLqZ03/q6VQBFFakDBOXWEc8D4kPGcZ8v5wEnGRex3lE+++bOuucBp3KJ/w==}
 
-  '@wkovacs64/add-icon@1.2.2':
-    resolution: {integrity: sha512-KgWYJUGNF5wP9LsvZ5E42SQnaQvAeiXGv8LZetylFXZvnTrktsQQBfCLyXuN4KG+6yy9vjBCGhVD/6xZuHUnnw==}
-    engines: {node: '>=20.19.0'}
+  '@wkovacs64/add-icon@2.0.0':
+    resolution: {integrity: sha512-zaCS9fu8Rjo8lPVlitj0TqFNgoJGAbSIeRUqOsiTa/ER0+p8GPueivSzmY1KVpqIgpgKyp0sMQlFdzU+t7Vupw==}
+    engines: {node: '>=24.0.0'}
     hasBin: true
 
   '@wkovacs64/oxlint-config@0.5.1':
@@ -2311,9 +2311,9 @@ packages:
   color-name@1.1.4:
     resolution: {integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==}
 
-  commander@14.0.3:
-    resolution: {integrity: sha512-H+y0Jo/T1RZ9qPP4Eh1pkcQcLRglraJaSLoyOtHxu6AapkjWVCy2Sit1QQ4x3Dng8qDlSsZEet7g5Pq06MvTgw==}
-    engines: {node: '>=20'}
+  commander@15.1.0:
+    resolution: {integrity: sha512-cgnQ88TRrWcC7pVq46RzJVRMktu3W2RcbnoidnfBsl1bmDCBwJS/udcIZpKoCrbAYYaCqsz1yZCVIgbIaU3ddQ==}
+    engines: {node: '>=22.12.0'}
 
   compressible@2.0.18:
     resolution: {integrity: sha512-AF3r7P5dWxL8MxyITRMlORQNaOA2IkAFaTr4k7BUumjPtRpGDTZpl0Pb1XCO6JeDCBdp126Cgs9sMxqSjgYyRg==}
@@ -3541,11 +3541,6 @@ packages:
 
   typed-query-selector@2.12.4:
     resolution: {integrity: sha512-lF6/OY655DSWZeuNovde8TZhju6QyC0Xtav57b07oZQ1EQvfSowA3+WfLEhvFJOc9sVfAtW5hie1lGIppOqbpQ==}
-
-  typescript@5.9.3:
-    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
-    engines: {node: '>=14.17'}
-    hasBin: true
 
   typescript@7.1.2:
     resolution: {integrity: sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==}
@@ -5014,11 +5009,11 @@ snapshots:
     dependencies:
       unpic: 4.2.2
 
-  '@wkovacs64/add-icon@1.2.2':
+  '@wkovacs64/add-icon@2.0.0':
     dependencies:
-      commander: 14.0.3
-      esbuild: 0.27.7
-      typescript: 5.9.3
+      commander: 15.1.0
+      esbuild: 0.28.2
+      typescript: 7.1.2
 
   '@wkovacs64/oxlint-config@0.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))(oxlint-tsgolint@7.1.2000)(oxlint@1.99.0(oxlint-tsgolint@7.1.2000))':
     dependencies:
@@ -5202,7 +5197,7 @@ snapshots:
 
   color-name@1.1.4: {}
 
-  commander@14.0.3: {}
+  commander@15.1.0: {}
 
   compressible@2.0.18:
     dependencies:
@@ -6633,8 +6628,6 @@ snapshots:
       mime-types: 2.1.35
 
   typed-query-selector@2.12.4: {}
-
-  typescript@5.9.3: {}
 
   typescript@7.1.2:
     optionalDependencies:

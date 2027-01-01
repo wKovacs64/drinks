@@ -2730,8 +2730,8 @@ packages:
     resolution: {integrity: sha512-8P1y4FT7Tu4IN+4xFiFS1tHsT5sT+jRL/RxFvNLc/Jj3fhLH195UOav5CwdzC9VGgOvjxa88yPbzrkmE+sQaAQ==}
     engines: {node: '>= 20'}
 
-  https-proxy-agent@9.1.1:
-    resolution: {integrity: sha512-igOoinoVsf0R90H1SLF8wGERwPU316wY84YtLle2F1qJWt+syUowbhM2mEfuum0mrkKjhmv8Z0Nr9QWtXAyh+Q==}
+  https-proxy-agent@9.1.2:
+    resolution: {integrity: sha512-cYk565KB7W670JX2z21B5gMFQv7I01Rhv5yY6RcZSY6Zbv/D0mLkFKuB2meQw0yDfZdQyQLPZWRhgstUmhICPw==}
     engines: {node: '>= 20'}
 
   iconv-lite@0.4.25:
@@ -3024,8 +3024,8 @@ packages:
     resolution: {integrity: sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==}
     engines: {node: '>=6'}
 
-  minimatch@11.0.30:
-    resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minisearch@7.3.0:
@@ -3189,8 +3189,8 @@ packages:
     resolution: {integrity: sha512-R4nPAVTAU0B9D35/Gk3uJf/7XYbQcyohSKdvAxIRSNghFl4e71hVoGnBNQz9cWaXxO2I10KTC+3jMdvvoKw6dQ==}
     engines: {node: '>=6'}
 
-  pac-proxy-agent@9.1.3:
-    resolution: {integrity: sha512-qRydKOXdSXKi/8eGnXFDQ6UmWynB+WBIFbU0tIrT/JzODjTcahBZ90px7EmehrHopx+Sa1DSmXvwMTffVCr74A==}
+  pac-proxy-agent@9.1.4:
+    resolution: {integrity: sha512-RvS0OIG6f1UO/gUsxsmaDkwNQ18Nwi3nra0yCCO/AmDW3qeg23eVtEKXAUhGAeZtDASun83/bFvy2KeuJB7R7A==}
     engines: {node: '>= 20'}
 
   pac-resolver@9.0.4:
@@ -3256,8 +3256,8 @@ packages:
       kerberos:
         optional: true
 
-  proxy-agent@8.0.5:
-    resolution: {integrity: sha512-JYfdMxKrO52/6UdG7QKXI+7n8JOdFaNz/WnPYTXa19PqEgekOUsJggmzlNWhH2zcbqG5V/RW58t9P6FHIh8fjg==}
+  proxy-agent@8.0.6:
+    resolution: {integrity: sha512-84UtWphs8Q4R7GvwN3u7GBmEZPsUFMLko2B87j8vk3Z8OgfAacOnEVXjwtZwVOQXO5ij2UQdmbfP2fsTyA+Dfg==}
     engines: {node: '>= 20'}
 
   proxy-from-env@2.1.0:
@@ -3280,8 +3280,8 @@ packages:
     resolution: {integrity: sha512-sW09qAaIaVrB8p5tTWxx32sY5b0gZnF2tMBX/vwlv4iv5lvri8GnpYWKRKunDgrOF0YgjFZOPvUh8/QMmYhoww==}
     engines: {node: '>=0.6'}
 
-  quickjs-wasi@3.11.1:
-    resolution: {integrity: sha512-HyJrexkSUl4LaMswMJC4tX1uNvr0KVbpNL7p3MDdbvwrkPmEJYbXW0SYpCgfEacEurvWBM95kzNe51SU42fe9A==}
+  quickjs-wasi@3.12.0:
+    resolution: {integrity: sha512-hE78hEjGwRPXtMK3+hbBbGTg2Ms/DXF5dhZkpaEqpHwF9FkrlrZ4RKtb1UMbEdUoTlH7EfqX+MvGrvwzP7XzwQ==}
     engines: {node: '>=20'}
 
   range-parser@1.2.1:
@@ -3857,7 +3857,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@7.2.0)
-      minimatch: 11.0.30
+      minimatch: 11.0.31
     transitivePeerDependencies:
       - supports-color
 
@@ -3972,15 +3972,15 @@ snapshots:
 
   '@lhci/cli@0.18.0(@types/node@26.6.12)(supports-color@7.2.0)':
     dependencies:
-      '@lhci/utils': 0.18.0(proxy-agent@8.0.5(supports-color@7.2.0))(supports-color@7.2.0)
+      '@lhci/utils': 0.18.0(proxy-agent@8.0.6(supports-color@7.2.0))(supports-color@7.2.0)
       chrome-launcher: 1.2.3(supports-color@7.2.0)
       compression: 1.8.2(supports-color@7.2.0)
       debug: 4.4.3(supports-color@7.2.0)
       express: 4.22.3(supports-color@7.2.0)
       inquirer: 8.2.7(@types/node@26.6.12)
-      lighthouse: 13.9.0(proxy-agent@8.0.5(supports-color@7.2.0))(supports-color@7.2.0)
+      lighthouse: 13.9.0(proxy-agent@8.0.6(supports-color@7.2.0))(supports-color@7.2.0)
       open: 8.4.2
-      proxy-agent: 8.0.5(supports-color@7.2.0)
+      proxy-agent: 8.0.6(supports-color@7.2.0)
       yargs: 15.4.1
       yargs-parser: 13.1.2
     transitivePeerDependencies:
@@ -3991,11 +3991,11 @@ snapshots:
       - utf-8-validate
       - yauzl
 
-  '@lhci/utils@0.18.0(proxy-agent@8.0.5(supports-color@7.2.0))(supports-color@7.2.0)':
+  '@lhci/utils@0.18.0(proxy-agent@8.0.6(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
       debug: 4.4.3(supports-color@7.2.0)
       js-yaml: 5.6.2
-      lighthouse: 13.9.0(proxy-agent@8.0.5(supports-color@7.2.0))(supports-color@7.2.0)
+      lighthouse: 13.9.0(proxy-agent@8.0.6(supports-color@7.2.0))(supports-color@7.2.0)
       tree-kill: 1.2.2
     transitivePeerDependencies:
       - bufferutil
@@ -4519,12 +4519,12 @@ snapshots:
     dependencies:
       third-party-web: 0.30.0
 
-  '@puppeteer/browsers@3.3.3(proxy-agent@8.0.5(supports-color@7.2.0))':
+  '@puppeteer/browsers@3.3.3(proxy-agent@8.0.6(supports-color@7.2.0))':
     dependencies:
       modern-tar: 0.8.7
       yargs: 18.2.1
     optionalDependencies:
-      proxy-agent: 8.0.5(supports-color@7.2.0)
+      proxy-agent: 8.0.6(supports-color@7.2.0)
 
   '@remix-run/assert@1.0.1': {}
 
@@ -5272,12 +5272,12 @@ snapshots:
 
   define-lazy-prop@2.0.0: {}
 
-  degenerator@7.0.3(quickjs-wasi@3.11.1):
+  degenerator@7.0.3(quickjs-wasi@3.12.0):
     dependencies:
       ast-types: 0.13.4
       escodegen: 2.1.0
       esprima: 4.0.1
-      quickjs-wasi: 3.11.1
+      quickjs-wasi: 3.12.0
 
   depd@2.0.0: {}
 
@@ -5468,7 +5468,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -5698,7 +5698,7 @@ snapshots:
       - kerberos
       - supports-color
 
-  https-proxy-agent@9.1.1(supports-color@7.2.0):
+  https-proxy-agent@9.1.2(supports-color@7.2.0):
     dependencies:
       agent-base: 9.0.1
       debug: 4.4.3(supports-color@7.2.0)
@@ -5833,7 +5833,7 @@ snapshots:
 
   lighthouse-stack-packs@1.12.3: {}
 
-  lighthouse@13.9.0(proxy-agent@8.0.5(supports-color@7.2.0))(supports-color@7.2.0):
+  lighthouse@13.9.0(proxy-agent@8.0.6(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
       '@paulirish/trace_engine': 0.0.72
       axe-core: 4.14.1
@@ -5847,7 +5847,7 @@ snapshots:
       intl-messageformat: 12.2.2
       js-library-detector: 6.7.0
       lighthouse-stack-packs: 1.12.3
-      puppeteer-core: 26.3.0(proxy-agent@8.0.5(supports-color@7.2.0))
+      puppeteer-core: 26.3.0(proxy-agent@8.0.6(supports-color@7.2.0))
       robots-parser: 3.0.1
       speedline-core: 1.5.0
       third-party-web: 0.30.0
@@ -5963,7 +5963,7 @@ snapshots:
 
   mimic-fn@2.1.0: {}
 
-  minimatch@11.0.30:
+  minimatch@11.0.31:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
@@ -6231,25 +6231,25 @@ snapshots:
 
   p-try@2.2.0: {}
 
-  pac-proxy-agent@9.1.3(supports-color@7.2.0):
+  pac-proxy-agent@9.1.4(supports-color@7.2.0):
     dependencies:
       agent-base: 9.0.1
       debug: 4.4.3(supports-color@7.2.0)
       get-uri: 8.0.4(supports-color@7.2.0)
       http-proxy-agent: 9.1.1(supports-color@7.2.0)
-      https-proxy-agent: 9.1.1(supports-color@7.2.0)
-      pac-resolver: 9.0.4(quickjs-wasi@3.11.1)
-      quickjs-wasi: 3.11.1
+      https-proxy-agent: 9.1.2(supports-color@7.2.0)
+      pac-resolver: 9.0.4(quickjs-wasi@3.12.0)
+      quickjs-wasi: 3.12.0
       socks-proxy-agent: 10.1.1(supports-color@7.2.0)
     transitivePeerDependencies:
       - kerberos
       - supports-color
 
-  pac-resolver@9.0.4(quickjs-wasi@3.11.1):
+  pac-resolver@9.0.4(quickjs-wasi@3.12.0):
     dependencies:
-      degenerator: 7.0.3(quickjs-wasi@3.11.1)
+      degenerator: 7.0.3(quickjs-wasi@3.12.0)
       netmask: 2.1.3
-      quickjs-wasi: 3.11.1
+      quickjs-wasi: 3.12.0
 
   parseurl@1.3.3: {}
 
@@ -6286,14 +6286,14 @@ snapshots:
 
   proxy-agent-negotiate@1.1.1: {}
 
-  proxy-agent@8.0.5(supports-color@7.2.0):
+  proxy-agent@8.0.6(supports-color@7.2.0):
     dependencies:
       agent-base: 9.0.1
       debug: 4.4.3(supports-color@7.2.0)
       http-proxy-agent: 9.1.1(supports-color@7.2.0)
-      https-proxy-agent: 9.1.1(supports-color@7.2.0)
+      https-proxy-agent: 9.1.2(supports-color@7.2.0)
       lru-cache: 7.18.3
-      pac-proxy-agent: 9.1.3(supports-color@7.2.0)
+      pac-proxy-agent: 9.1.4(supports-color@7.2.0)
       proxy-from-env: 2.1.0
       socks-proxy-agent: 10.1.1(supports-color@7.2.0)
     transitivePeerDependencies:
@@ -6304,9 +6304,9 @@ snapshots:
 
   punycode@2.3.1: {}
 
-  puppeteer-core@26.3.0(proxy-agent@8.0.5(supports-color@7.2.0)):
+  puppeteer-core@26.3.0(proxy-agent@8.0.6(supports-color@7.2.0)):
     dependencies:
-      '@puppeteer/browsers': 3.3.3(proxy-agent@8.0.5(supports-color@7.2.0))
+      '@puppeteer/browsers': 3.3.3(proxy-agent@8.0.6(supports-color@7.2.0))
       chromium-bidi: 157.0.8090-0(devtools-protocol@0.0.1756183)
       devtools-protocol: 0.0.1756183
       typed-query-selector: 2.12.4
@@ -6327,7 +6327,7 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
-  quickjs-wasi@3.11.1: {}
+  quickjs-wasi@3.12.0: {}
 
   range-parser@1.2.1: {}
 
